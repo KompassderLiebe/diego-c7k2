@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #nav button.on{color:#fff;background:rgba(141,96,240,.22)}
 
 /* Formulare, Karten */
-textarea,input[type=text],input[type=search],select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx)}
+textarea,input[type=text],input[type=search],input[type=password],select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx)}
 textarea{min-height:110px;resize:vertical}
 select{width:auto}
 .moods{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
@@ -76,10 +76,15 @@ details summary{cursor:pointer;color:var(--mut);padding:10px 0;min-height:44px}
 dialog{border:1px solid var(--line);border-radius:20px;background:#1a0d33;color:var(--tx);padding:20px;width:min(520px,94vw)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog .row{justify-content:flex-end}
-#intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
-#intro.on{display:flex}
-#intro .card{max-width:520px;background:var(--bub);color:var(--ink);padding:24px;border-radius:24px;text-align:center}
-#intro .card p{white-space:pre-wrap;text-align:left;margin-bottom:16px;font-size:18px}
+#intro,#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#intro.on,#lock.on{display:flex}
+#lock{z-index:110}
+#intro .card,#lock .card{max-width:520px;background:var(--bub);color:var(--ink);padding:24px;border-radius:24px;text-align:center}
+#lock input{background:#fff;color:var(--ink);border:2px solid #cdb8ff;margin-bottom:10px;text-align:center;font-size:20px}
+#lock details{margin-top:14px;text-align:left;font-size:14px}
+#lock details summary{color:var(--pd)}
+#lock .danger{background:#7a1f45;color:#fff;border-radius:999px;padding:9px 16px;margin-top:8px}
+#intro .card p, #lock .card p{white-space:pre-wrap;text-align:left;margin-bottom:16px;font-size:18px}
 #intro svg{width:120px;height:auto;margin-bottom:8px}
 @media (max-height:640px){.ghost{width:min(32vh,60vw)}}
 @media (prefers-reduced-motion:reduce){#popSlot.on{animation:none}}
@@ -205,6 +210,12 @@ dialog .row{justify-content:flex-end}
       <option value="oft">Oft (alle paar Minuten)</option><option value="normal">Ab und zu</option>
       <option value="selten">Selten</option><option value="nie">Nie, nur wenn ich ihn anstupse</option></select>
       <button class="btn alt" id="stest">Diego, sag mal was</button></div>
+    <div id="sblock">
+    <h3>Diego-Sperre</h3>
+    <p class="hint" id="lockstate"></p>
+    <div class="set"><button class="btn" id="lockset">PIN einrichten</button><button class="btn alt" id="locknow" hidden>Jetzt sperren</button><button class="btn alt" id="lockoff" hidden>Sperre ausschalten</button></div>
+    <p class="hint">Mit PIN werden deine Gedanken verschlüsselt und Diego sperrt sich, wenn du eine Minute weg warst. Vergisst du den PIN, sind sie nicht zu retten. Sicherungsdateien bleiben unverschlüsselt.</p>
+    </div>
     <h3>Sicherung</h3>
     <p class="hint">Alles bleibt auf diesem Gerät, auch ohne Internet. Eine Sicherung ist wie ein Fotoalbum-Backup: Wenn mal etwas verloren geht, kannst du sie zurückladen.</p>
     <div class="set">
@@ -230,6 +241,12 @@ dialog .row{justify-content:flex-end}
 </div>
 
 <dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div id="lock"><div class="card"><h2>🔒 Diego ist gesperrt</h2>
+  <input type="password" id="lockpin" placeholder="Dein PIN" autocomplete="current-password" aria-label="PIN">
+  <p class="hint" id="lockerr" style="text-align:center;min-height:1.4em;color:#9b1d56"></p>
+  <button class="chip pri" id="lockgo">Öffnen</button>
+  <details><summary>PIN vergessen?</summary><p>Ohne PIN lassen sich die Gedanken nicht mehr lesen. Du kannst neu anfangen (alles wird gelöscht) und eine gespeicherte Sicherungsdatei wieder laden.</p><button class="danger" id="lockwipe">Alles löschen und neu anfangen</button></details>
+</div></div>
 <div id="intro"><div class="card"><p id="introT"></p><button class="chip pri" id="introB">Hallo, Diego 💜</button></div></div>
 
 <script>
@@ -493,10 +510,40 @@ const MOODS = ['☀️', '✨', '💭', '🌧️', '❤️'];
 /* ===== Speicher ===== */
 const KEY = 'diego-chanty-v1';
 const defaults = () => ({ v: 1, name: CONFIG.name, notes: [], answers: {}, skipped: {}, freq: 'normal', intro: false, lastBackup: 0, backupAsked: 0, shown: [] });
-let storeOK = true;
-function load() { try { const r = localStorage.getItem(KEY); if (r) return Object.assign(defaults(), JSON.parse(r)); } catch (e) { storeOK = false; } return defaults(); }
+let storeOK = true, locked = false, lockKey = null, lockSalt = null, saveChain = Promise.resolve(), booted = false, hiddenAt = 0, fails = 0;
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) { const j = JSON.parse(r); if (j && j.enc) { locked = true; return defaults(); } return Object.assign(defaults(), j); } } catch (e) { storeOK = false; }
+  return defaults();
+}
 let S = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storeOK = false; } }
+function save() {
+  if (locked) return;                                  // gesperrt: nie etwas überschreiben
+  const txt = JSON.stringify(S), k = lockKey, salt = lockSalt;
+  if (k) saveChain = saveChain.then(async () => { try { localStorage.setItem(KEY, await encryptText(k, salt, txt)); } catch (e) { storeOK = false; } });
+  else { try { localStorage.setItem(KEY, txt); } catch (e) { storeOK = false; } }
+}
+/* ===== Verschlüsselung (PIN) ===== */
+const TE = new TextEncoder(), TD = new TextDecoder();
+const cryptoOK = !!(window.crypto && crypto.subtle && window.isSecureContext);
+const toB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+const fromB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function deriveKey(pin, salt) {
+  const m = await crypto.subtle.importKey('raw', TE.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 300000, hash: 'SHA-256' }, m, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptText(key, salt, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, TE.encode(text)));
+  return JSON.stringify({ enc: 1, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) });
+}
+async function openWith(pin) {                         // gibt {key, salt, data} oder null
+  try {
+    const w = JSON.parse(localStorage.getItem(KEY)); const salt = fromB64(w.salt);
+    const key = await deriveKey(pin, salt);
+    const data = JSON.parse(TD.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(w.iv) }, key, fromB64(w.ct))));
+    return { key, salt, data };
+  } catch (e) { return null; }
+}
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 /* ===== Hilfen ===== */
@@ -620,7 +667,7 @@ function schedule(first) {
 function tryPop() {
   const ae = document.activeElement;
   const typing = ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName) && ae.value;
-  if (document.hidden || cur || typing || $('#dlg').open || $('#intro').classList.contains('on')) { popTimer = setTimeout(tryPop, 45000); return; }
+  if (document.hidden || cur || typing || $('#dlg').open || $('#intro').classList.contains('on') || locked) { popTimer = setTimeout(tryPop, 45000); return; }
   popNow(); schedule();
 }
 
@@ -672,9 +719,9 @@ function renderNotes() {
   }
 }
 const dlg = $('#dlg'), dform = $('#dform');
-function openDlg(title, body, onOk, okLabel = 'Speichern') {
+function openDlg(title, body, onOk, okLabel = 'Speichern', cancelLabel = 'Abbrechen') {
   dform.replaceChildren(h('h2', {}, title), body,
-    h('div', { class: 'row' }, h('button', { class: 'btn alt', value: 'x', formnovalidate: true }, 'Abbrechen'), h('button', { class: 'btn', value: 'ok', type: 'button', onclick: () => { if (onOk() !== false) dlg.close(); } }, okLabel)));
+    h('div', { class: 'row' }, h('button', { class: 'btn alt', value: 'x', formnovalidate: true }, cancelLabel), h('button', { class: 'btn', value: 'ok', type: 'button', onclick: () => { if (onOk() !== false) dlg.close(); } }, okLabel)));
   dlg.showModal();
 }
 function editNote(n) {
@@ -710,9 +757,60 @@ $('#lask').addEventListener('click', () => { go('home'); askNow(); });
 
 /* ===== Einstellungen & Sicherung ===== */
 function renderSettings() {
-  $('#sname').value = S.name; $('#sfreq').value = S.freq;
+  $('#sname').value = S.name; $('#sfreq').value = S.freq; renderLock();
   $('#slast').textContent = (S.lastBackup ? 'Letzte Sicherung: ' + fmtDate(S.lastBackup) : 'Noch keine Sicherung gespeichert.') + (storeOK ? '' : ' Achtung: Dieser Browser kann hier nichts dauerhaft speichern. Bitte speichere Sicherungen.');
 }
+function renderLock() {
+  const on = !!lockKey;
+  $('#sblock').hidden = !cryptoOK;
+  $('#lockstate').textContent = on ? 'Die Sperre ist an. Deine Gedanken sind verschlüsselt.' : 'Die Sperre ist aus. Jeder, der das Gerät entsperrt, kann Diego öffnen.';
+  $('#lockset').textContent = on ? 'PIN ändern' : 'PIN einrichten';
+  $('#lockoff').hidden = !on; $('#locknow').hidden = !on;
+}
+function askPin(title, lead, okLabel, cancelLabel) {
+  const a = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Neuer PIN (mindestens 4 Zeichen)', 'aria-label': 'Neuer PIN' });
+  const b = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'PIN wiederholen', 'aria-label': 'PIN wiederholen', style: 'margin-top:10px' });
+  const msg = h('p', { class: 'hint' }, 'Merke dir den PIN gut: Vergisst du ihn, sind die Gedanken nicht zu retten. Nur du kennst ihn.');
+  openDlg(title, h('div', {}, lead ? h('p', { style: 'margin-bottom:12px' }, lead) : null, a, b, msg), () => {
+    if (a.value.length < 4) { msg.textContent = 'Bitte mindestens 4 Zeichen.'; return false; }
+    if (a.value !== b.value) { msg.textContent = 'Die beiden PINs sind verschieden.'; return false; }
+    applyPin(a.value);
+  }, okLabel, cancelLabel);
+  setTimeout(() => a.focus(), 80);
+}
+$('#lockset').addEventListener('click', () => askPin(lockKey ? 'PIN ändern' : 'PIN einrichten', '', 'Speichern', 'Abbrechen'));
+async function applyPin(pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  lockKey = await deriveKey(pin, salt); lockSalt = salt; save(); await saveChain;
+  renderLock(); setCur({ text: 'Die Sperre ist an. 🔒 Deine Gedanken sind jetzt nur noch mit deinem PIN lesbar.', auto: 7000 }, { quiet: true });
+}
+$('#lockoff').addEventListener('click', () => {
+  const a = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Dein PIN', 'aria-label': 'PIN' });
+  const msg = h('p', { class: 'hint' }, 'Danach liegen deine Gedanken wieder unverschlüsselt auf dem Gerät.');
+  openDlg('Sperre ausschalten', h('div', {}, a, msg), () => {
+    openWith(a.value).then(r => { if (!r) { alert('Der PIN stimmt nicht.'); return; } lockKey = null; lockSalt = null; save(); renderLock(); });
+  }, 'Ausschalten');
+});
+$('#locknow').addEventListener('click', () => lockNow());
+function lockNow() { if (!lockKey) return; lockKey = null; locked = true; showLock(); }
+function showLock() { $('#lock').classList.add('on'); $('#lockpin').value = ''; $('#lockerr').textContent = ''; setTimeout(() => $('#lockpin').focus(), 80); }
+async function unlock() {
+  const pin = $('#lockpin').value; if (!pin) return;
+  $('#lockgo').disabled = true; $('#lockerr').textContent = 'Einen Moment …';
+  const r = await openWith(pin);
+  if (!r) { fails++; await new Promise(x => setTimeout(x, Math.min(fails, 6) * 700)); $('#lockerr').textContent = 'Der PIN stimmt nicht.'; $('#lockpin').value = ''; $('#lockgo').disabled = false; $('#lockpin').focus(); return; }
+  fails = 0; S = Object.assign(defaults(), r.data); lockKey = r.key; lockSalt = r.salt; locked = false;
+  $('#lock').classList.remove('on'); $('#lockgo').disabled = false;
+  if (!booted) boot(); else { painted = null; render(); if (view === 'notes') renderNotes(); if (view === 'likes') renderLikes(); if (view === 'set') renderSettings(); }
+}
+$('#lockgo').addEventListener('click', unlock);
+$('#lockpin').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+$('#lockwipe').addEventListener('click', () => {
+  if (!confirm('Wirklich ALLES löschen? Ohne PIN sind die Gedanken sonst nicht zu retten.')) return;
+  if (!confirm('Ganz sicher? Das geht nicht rückgängig.')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  S = defaults(); locked = false; lockKey = null; lockSalt = null; $('#lock').classList.remove('on'); if (!booted) boot(); else go('home');
+});
 $('#sname').addEventListener('change', e => { S.name = e.target.value.trim() || CONFIG.name; save(); });
 $('#sfreq').addEventListener('change', e => { S.freq = e.target.value; save(); schedule(); });
 $('#stest').addEventListener('click', () => { go('home'); popNow(); });
@@ -749,9 +847,14 @@ $('#swipe').addEventListener('click', () => {
 /* ===== Start ===== */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 function start() {
+  booted = true;
   render(); schedule(true);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { idleCur = null; if (!cur && view === 'home') { painted = null; render(); } } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (lockKey && hiddenAt && Date.now() - hiddenAt > 60000) { lockNow(); return; }
+    if (!document.hidden) { idleCur = null; if (!cur && view === 'home') { painted = null; render(); } } });
 }
+function boot() {
 if (!S.intro) {
   $('#introT').textContent = CONFIG.widmung;
   $('#intro').classList.add('on');
@@ -759,9 +862,12 @@ if (!S.intro) {
     S.intro = true; save(); $('#intro').classList.remove('on');
     idleCur = { text: 'Hallo ' + S.name + '! Ich bin Diego. Schön, dass ich bei dir wohnen darf.\nSchreib auf, was dir durch den Kopf geht. Und wenn du magst, frage ich dich ab und zu etwas.' };
     painted = null; render(); diegoHook().glance(); diegoHook().smile();
+    if (cryptoOK && !lockKey) setTimeout(() => askPin('Soll Diego deine Gedanken schützen?', 'Wenn du magst, lege jetzt einen eigenen PIN fest. Dann sind deine Gedanken verschlüsselt und nur du kommst hinein. Du kannst das auch später in den Einstellungen tun.', 'PIN festlegen', 'Später'), 400);
   });
 }
 start();
+}
+if (locked) showLock(); else boot();
 })();
 </script>
 </body>
