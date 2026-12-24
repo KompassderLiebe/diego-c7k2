@@ -42,11 +42,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 .bubble p.say{white-space:pre-wrap;overflow-wrap:anywhere}
 .bubble .x{float:right;position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:1.5rem;line-height:1;border-radius:50%;color:var(--pd)}
 .bubble:has(.x) p.say{padding-right:34px}
-.bubble input[type=text]{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid #8b6bc9;background:#fff;color:var(--ink)}
-.bubble input::placeholder,#lock input::placeholder{color:#6d5a92;opacity:1}
+.bubble textarea{min-height:0;resize:none;margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid #8b6bc9;background:#fff;color:var(--ink)}
+.bubble textarea::placeholder,#lock input::placeholder{color:#6d5a92;opacity:1}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{background:#d9c6ff;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-size:.92rem}
 .chip.pri{background:var(--pd);color:#fff}
+.chip.time{background:var(--card);color:var(--tx);border:1px solid var(--edge)}
+.chip.time.on{background:var(--pd);border-color:#b896ff;color:#fff}
+.chip.time.on::before{content:"✓ "}
 .chip:hover{filter:brightness(1.08)}
 #popSlot{position:fixed;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:30;display:none;max-width:calc(100vw - 20px);pointer-events:none}
 #popSlot.on{display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
@@ -71,6 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-
 textarea,input[type=text],input[type=search],input[type=password],select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--tx)}
 ::placeholder{color:var(--mut);opacity:1}
 textarea{min-height:110px;resize:vertical}
+dialog .stack textarea{min-height:64px}
 select{width:auto;max-width:100%}
 .stack{display:grid;gap:10px}
 .moods{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
@@ -83,7 +87,10 @@ select{width:auto;max-width:100%}
 .card .body{white-space:pre-wrap;margin:6px 0;overflow-wrap:anywhere}
 .card .acts{display:flex;gap:22px;font-size:.85rem}
 .card .acts button{color:var(--mut);padding:8px 4px;min-height:44px;text-decoration:underline}
-.qa .q{font-size:.85rem;color:var(--mut)} .qa .a{font-size:1.1rem;overflow-wrap:anywhere}
+#nq{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(141,96,240,.25);border-radius:14px;padding:4px 4px 4px 14px;margin-bottom:8px}
+#nqx{width:44px;height:44px;flex:none;font-size:1.4rem}
+.nq{font-size:.88rem;color:var(--mut);margin-top:6px;overflow-wrap:anywhere}
+.qa .q{font-size:.85rem;color:var(--mut)} .qa .a{font-size:1.1rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .btn{background:var(--pd);color:#fff;border-radius:14px;padding:12px 20px;min-height:48px}
 .btn:disabled{opacity:.6}
 .btn.alt{background:var(--card);border:1px solid var(--edge)}
@@ -211,6 +218,7 @@ dialog .row{justify-content:flex-end}
 
   <main id="v-notes" class="view" aria-label="Gedanken">
     <h2>Meine Gedanken</h2>
+    <div id="nq" hidden><span id="nqt"></span><button id="nqx" aria-label="Frage entfernen">×</button></div>
     <textarea id="nt" placeholder="Was beschäftigt dich gerade? Schreib es einfach auf …" aria-label="Neuer Gedanke"></textarea>
     <div id="moods"></div>
     <button class="btn" id="nsave">Aufschreiben</button>
@@ -230,17 +238,20 @@ dialog .row{justify-content:flex-end}
 
   <main id="v-set" class="view" aria-label="Einstellungen">
     <h2>Einstellungen</h2>
+    <div class="set"><button class="btn" id="supd" hidden>Neue Version ist da: jetzt zeigen</button></div>
     <details id="help"><summary>Anleitung und häufige Fragen</summary>
     <ol>
       <li><b>Aufschreiben:</b> Unter „Gedanken“ hineinschreiben, wenn du magst eine Stimmung antippen, dann „Aufschreiben“.</li>
       <li><b>Wiederfinden:</b> Darunter steht alles nach Monaten, das Neueste zuerst. Suche nach Wörtern oder einem Monat.</li>
-      <li><b>Erzählen:</b> Diego fragt nach deinen liebsten Sachen. „Lieber nicht“ ist immer in Ordnung. Unter „Lieblingssachen“ kannst du ihm auch selbst etwas erzählen.</li>
+      <li><b>Erzählen:</b> Diego stellt dir Fragen und hakt manchmal einmal nach. „Kein Kommentar“ ist immer in Ordnung. Unter „Lieblingssachen“ kannst du ihm auch selbst etwas erzählen.</li>
+      <li><b>Anfangen:</b> Manchmal gibt Diego dir einen Schreibanstoß. „Aufschreiben“ bringt dich zu deinen Gedanken, seine Frage steht dann darüber.</li>
       <li><b>Anstupsen:</b> Tippe Diego an, dann sagt er etwas. Siehst du ihn klein mit drei Punkten, hat er etwas auf dem Herzen.</li>
     </ol>
-    <details><summary>Wer kann meine Gedanken lesen?</summary><p>Diego schickt nichts ins Internet. Alles bleibt auf diesem Gerät. Wer dein entsperrtes Gerät in der Hand hat, kann Diego aber öffnen. Dagegen hilft ein eigener PIN unter „Diego-Sperre“.</p></details>
+    <details><summary>Wer kann meine Gedanken lesen?</summary><p>Diego schickt deine Gedanken nie ins Internet. Nur ein „Wunsch an Rob“ geht raus, wenn du ihn selbst abschickst. Alles andere bleibt auf diesem Gerät. Wer dein entsperrtes Gerät in der Hand hat, kann Diego aber öffnen. Dagegen hilft ein eigener PIN unter „Diego-Sperre“.</p></details>
     <details><summary>Ich habe meinen PIN vergessen.</summary><p>Dann kann niemand deine Gedanken öffnen, auch Rob nicht. Du kannst neu anfangen und eine Sicherung laden, falls du eine gespeichert hast.</p></details>
-    <details><summary>Diego meldet sich zu oft oder zu selten.</summary><p>Das stellst du unter „Wie oft ploppt Diego auf?“ ein. Mit × schickst du ihn weg, die Frage kommt dann ein andermal. Beim Schreiben stört er dich nicht.</p></details>
-    <details><summary>Spricht Diego meine schweren Gedanken an?</summary><p>Nein. Er erinnert dich nur an Gedanken mit ☀️, ✨ oder ❤️. Nach einem Gedanken mit 🌧️ bleibt er bis zum nächsten Morgen still. Tippst du ihn an, ist er da.</p></details>
+    <details><summary>Diego meldet sich zu oft oder zu selten.</summary><p>Am Anfang kommt er öfter, weil er dich kennenlernen will. Dann wird er von selbst seltener, nach ein paar Wochen nur noch alle zwei bis drei Tage. Unter „Wie oft ploppt Diego auf?“ bestimmst du selbst, wie oft und zu welchen Tageszeiten er kommt, zum Beispiel nur vor dem Schlafen. Mit × schickst du ihn weg, die Frage kommt dann ein andermal. Beim Schreiben stört er dich nicht. Von allein stellt er höchstens drei Fragen am Tag, und persönliche nur, wenn du ihn selbst antippst.</p></details>
+    <details><summary>Lernt Diego von mir?</summary><p>Ein bisschen. Er merkt sich deine Antworten und ab und zu ein Wort, das du gern benutzt. Das passiert nur auf diesem Gerät.</p></details>
+    <details><summary>Spricht Diego meine schweren Gedanken an?</summary><p>Nein. Er erinnert dich nur an Gedanken mit ☀️, ✨ oder ❤️. Nach einem Gedanken mit 🌧️ bleibt er bis zum nächsten Morgen still und kommt dann erst mal ganz leise. Tippst du ihn an, ist er da.</p></details>
     <details><summary>Brauche ich Internet?</summary><p>Nur beim allerersten Öffnen und für neue Versionen. Sonst läuft Diego ohne.</p></details>
     <details><summary>Wie geht nichts verloren?</summary><p>Lösche Diego nicht vom Home-Bildschirm und lösche in Safari nicht die Website-Daten. Speichere ab und zu eine Sicherung. Die Datei ist nicht verschlüsselt, bewahre sie also gut auf.</p></details>
     <details><summary>Wie kommen meine Gedanken auf ein anderes Gerät?</summary><p>Hier „Sicherung speichern“, die Datei auf das andere Gerät schicken, zum Beispiel mit AirDrop, und dort „Sicherung laden“. Von allein gleichen sich die Geräte nicht ab.</p></details>
@@ -250,9 +261,11 @@ dialog .row{justify-content:flex-end}
     <div class="set"><label for="sname">Mein Name</label><input type="text" id="sname" maxlength="40" autocomplete="off" style="max-width:240px"></div>
     <h3>Wie oft ploppt Diego auf?</h3>
     <div class="set"><select id="sfreq" aria-label="Wie oft ploppt Diego auf?">
-      <option value="oft">Oft (alle paar Minuten)</option><option value="normal">Ab und zu</option>
-      <option value="selten">Selten</option><option value="nie">Nie, nur wenn ich ihn anstupse</option></select>
+      <option value="normal">Von selbst: am Anfang öfter, dann seltener</option>
+      <option value="oft">Oft (höchstens einmal pro Stunde)</option><option value="taeglich">Einmal am Tag</option>
+      <option value="zwei">Alle zwei Tage</option><option value="selten">Alle drei Tage</option><option value="nie">Nie, nur wenn ich ihn anstupse</option></select>
       <button class="btn alt" id="stest">Diego, sag mal was</button></div>
+    <div id="swhen"><p class="hint" id="swhent"></p><div class="set" id="swhenb" role="group" aria-label="Wann darf Diego kommen?"></div></div>
     <div id="sblock">
     <h3>Diego-Sperre</h3>
     <p class="hint" id="lockstate"></p>
@@ -268,6 +281,11 @@ dialog .row{justify-content:flex-end}
       <input type="file" id="sfile" accept=".json,.txt,application/json,text/plain" hidden>
     </div>
     <p class="hint" id="slast"></p>
+    <div id="wblock">
+    <h3>Wunsch an Rob</h3>
+    <p class="hint">Fehlt dir etwas, stört dich etwas oder klemmt etwas? Schreib es auf, Rob kümmert sich darum.</p>
+    <div class="set"><button class="btn alt" id="swish">Wunsch aufschreiben</button></div>
+    </div>
     <h3>Aufräumen</h3>
     <div class="set"><button class="btn danger" id="swipe">Alles löschen</button></div>
     <p class="hint" style="margin-top:24px">Diego wurde von Chanty gezeichnet. 💜</p>
@@ -502,13 +520,79 @@ function h(tag, attrs = {}, ...kids) {
   for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
   return e;
 }
+const FRESH = 14 * 864e5;                              // nichts wiederholt sich innerhalb von 14 Tagen
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const MIN = 6e4, DAY = 864e5;
 
-/* ===== Fragen ===== ({a} = Antwort. Doppelpunkt-Form, damit jede Antwort grammatisch passt; Schlusszeichen setzt fact()) */
-const QS = [
- ['food','Essen & Trinken','Was isst du am allerliebsten?','Ihr Lieblingsessen ist {a}'],
+/* ===== Fragen =====
+   Eine gute Frage fragt nach einem Moment, einer Haltung oder einer Entscheidung, nicht nach einer Kategorie. Sie ist in einem Satz zu beantworten,
+   und die Antwort ist auch in drei Monaten noch hörenswert. „more“ hakt einmal nach, freiwillig.
+   deep: fragt und erzählt Diego nur, wenn sie ihn selbst antippt, nie von allein. ({a} = Antwort, Doppelpunkt-Form: jede Antwort passt.) */
+const OPEN = [
+ ['food','Geschmackssache','Welches Essen verteidigst du notfalls mit der Gabel?','Dieses Essen verteidigt sie mit der Gabel: {a}','Und wer dürfte trotzdem probieren?'],
+ ['rescue','Geschmackssache','Der Tag war mies. Was muss auf den Teller, damit wieder Frieden herrscht?','Nach miesen Tagen muss das auf den Teller: {a}','Und wer darf dabei mit am Tisch sitzen?'],
+ ['overrated','Geschmackssache','Was finden alle toll, und du verstehst einfach nicht, warum?','Alle finden es toll, sie nicht: {a}','Was stört dich daran am meisten?'],
+ ['sing','Geschmackssache','Welches Lied singst du laut mit, wenn keiner zuhört?','Das singt sie laut mit, wenn keiner zuhört. Ich höre zu: {a}','Welche Stelle ist die beste?'],
+ ['again','Geschmackssache','Welchen Film oder welche Serie würdest du gern noch einmal zum allerersten Mal sehen?','Das würde sie gern noch einmal zum ersten Mal sehen: {a}','Welche Szene hat dich erwischt?'],
+ ['whiff','Geschmackssache','Bei welchem Geruch bist du sofort ganz woanders?','Riecht sie das, ist sie sofort woanders: {a}','Und wo bist du dann?'],
+ ['law','Deine Regeln','Du darfst ein Gesetz erlassen, an das sich alle halten müssen. Welches?','Ihr Gesetz für alle: {a}','Und die Strafe?'],
+ ['peeve','Deine Regeln','Welche Kleinigkeit bringt dich zuverlässig auf die Palme?','Das bringt sie zuverlässig auf die Palme: {a}','Und was machst du dann?'],
+ ['right','Deine Regeln','Bei welchem Thema hast du einfach immer recht?','Hier hat sie immer recht, Widerspruch zwecklos: {a}','Wer hat das zuletzt zu spüren bekommen?'],
+ ['onlyme','Deine Regeln','Was machen alle anderen falsch und nur du richtig?','Das macht nur sie richtig: {a}','Wie geht es denn richtig? Ich schreibe mit.'],
+ ['advice','Deine Regeln','Welchen gut gemeinten Rat willst du nie wieder hören?','Diesen Rat bitte nie wieder: {a}','Was hättest du stattdessen hören wollen?'],
+ ['perfect','Deine Regeln','Ein Tag läuft komplett nach deinen Regeln. Womit fängt er an?','Ein Tag nach ihren Regeln beginnt so: {a}','Und wie hört er auf?'],
+ ['haunt','Kopfkino','Wir spuken heute Nacht zusammen. Bei wem, und was stellen wir an?','Unser Spukplan steht noch: {a}','Und wenn wir erwischt werden?'],
+ ['sign','Kopfkino','An deiner Tür hängt ein Warnschild. Was steht drauf?','Auf ihrem Warnschild steht: {a}','Für wen gilt es nicht?'],
+ ['useless','Kopfkino','Welche völlig unnütze Superkraft hättest du gern?','Ihre unnütze Superkraft: {a}','Wann setzt du sie zuerst ein?'],
+ ['role','Kopfkino','Dein Leben wird verfilmt. Heldin, Schurkin oder etwas ganz anderes?','In ihrem Film wäre sie: {a}','Und dein erster Satz im Film?'],
+ ['spirit','Kopfkino','Welches Tier hat deinen Charakter?','Dieses Tier hat ihren Charakter: {a}','Woran merkt man das?'],
+ ['escape','Kopfkino','In einer Stunde geht es los, egal wohin. Wohin?','In einer Stunde wäre sie unterwegs dorthin: {a}','Was muss mit, auch wenn es Quatsch ist?'],
+ ['doodle','Von Hand','Was zeichnet deine Hand, wenn dein Kopf gerade nicht aufpasst?','Das zeichnet ihre Hand von allein: {a}','Seit wann macht sie das?'],
+ ['drawer','Von Hand','Welche Idee liegt bei dir schon ewig in der Schublade?','Diese Idee liegt noch in ihrer Schublade: {a}','Was wäre der kleinste erste Strich?'],
+ ['flow','Von Hand','Wobei vergisst du komplett die Zeit?','Wobei sie komplett die Zeit vergisst: {a}','Wann ist dir das zuletzt passiert?'],
+ ['notice','Von Hand','Was findest du schön, obwohl alle anderen daran vorbeilaufen?','Woran alle vorbeilaufen, nur sie nicht: {a}','Was siehst du darin?'],
+ ['comfort','Unter der Oberfläche','Wenn der Tag dich umgehauen hat: Was hilft dir dann wirklich?','Das hilft ihr an schweren Tagen: {a}','Und was hilft überhaupt nicht?',1],
+ ['softspot','Unter der Oberfläche','Was geht dir ans Herz, auch wenn du es nie zugeben würdest?','Das geht ihr ans Herz: {a}','Wann hat es dich zuletzt erwischt?',1],
+ ['underrated','Unter der Oberfläche','Was unterschätzen die Leute an dir?','Das unterschätzen die Leute an ihr: {a}','Und wer hat es gemerkt?',1],
+ ['seen','Unter der Oberfläche','Wann hat dich zuletzt jemand so richtig verstanden?','Wann sie sich zuletzt richtig verstanden gefühlt hat: {a}','Was war daran anders als sonst?',1],
+ ['stuck','Unter der Oberfläche','Welcher Satz von jemandem ist bei dir hängen geblieben, im Guten?','Dieser Satz ist ihr geblieben: {a}','Von wem kam er?',1],
+ ['nerve','Unter der Oberfläche','Was hast du dich getraut, obwohl dir die Knie gezittert haben?','Das hat sie sich getraut, mit zittrigen Knien: {a}','Würdest du es wieder tun?',1],
+ ['refuse','Unter der Oberfläche','Wozu hast du Nein gesagt und warst hinterher froh darüber?','Wozu sie Nein gesagt hat, zum Glück: {a}','Was hat dir dabei geholfen?',1],
+ ['eight','Unter der Oberfläche','Was fände dein achtjähriges Ich heute richtig cool an dir?','Das fände ihr achtjähriges Ich cool: {a}','Und worüber würde es schimpfen?',1],
+ ['quiet','Unter der Oberfläche','Was hast du gut hinbekommen, ohne dass es jemand bemerkt hat?','Das hat sie hinbekommen, und keiner hat es bemerkt: {a}','Wer sollte es eigentlich wissen?',1],
+ ['first','Was noch kommt','Was willst du unbedingt zum ersten Mal machen?','Das will sie unbedingt zum ersten Mal machen: {a}','Und wer kommt mit?'],
+ ['surprise','Was noch kommt','Womit könnte man dich wirklich überraschen?','Womit man sie wirklich überraschen könnte: {a}','Und womit bitte nicht?'],
+ ['xmas','Was noch kommt','Was darf an Weihnachten auf keinen Fall fehlen?','An Weihnachten darf das nicht fehlen: {a}','Und was könnte gern wegfallen?'],
+ ['why','Über mich','Du hast mich gezeichnet. Warum gucke ich so?','Warum ich so gucke, laut Zeichnerin: {a}','Und wie gucke ich, wenn du nicht hinsiehst?'],
+ ['alone','Über mich','Was mache ich deiner Meinung nach, wenn das Gerät aus ist?','Angeblich mache ich das, wenn das Gerät aus ist: {a}','Wer hat gepetzt?']
+].map(([id, cat, q, fact, more, deep]) => ({ id, cat, q, fact, more, deep: !!deep }));
+/* Schnelle Fragen: ein Tippen genügt, Diego kontert. Lockern die offenen Fragen auf. */
+const QUICK = [
+ ['boss','Wer hat hier das Sagen: du oder du?',['Ich','Dachte ich mir.','{n} hat hier das Sagen. Das war eigentlich nie offen.'],['Auch ich','Ich wollte nur höflich fragen.','{n} hat hier das Sagen, und zwar beide Male.']],
+ ['look','Gucke ich eher müde oder eher gefährlich?',['Müde','Das ist Haltung.','{n} findet, ich gucke müde. Ich nenne es weiterhin Haltung.'],['Gefährlich','Danke. Endlich sieht es jemand.','{n} findet, ich gucke gefährlich. Das hat mir seitdem durch einige Tage geholfen.']],
+ ['owl','Nachteule oder Frühaufsteherin?',['Nachteule','Willkommen im Club. Ich spuke auch lieber nachts.','{n} ist eine Nachteule. Wir haben also ähnliche Arbeitszeiten.'],['Frühaufsteherin','Freiwillig? Respekt.','{n} ist Frühaufsteherin. Freiwillig. Ich denke da oft drüber nach.'],['Weder noch','Also immer müde. Kenne ich, siehe Blick.','{n} ist weder Nachteule noch Frühaufsteherin, sondern einfach müde. Darum verstehen wir uns.']],
+ ['pineapple','Ananas auf Pizza?',['Ja','Mutig. Ich verrate es keinem.','{n} isst Ananas auf Pizza. Ich habe es keinem erzählt. Bis jetzt gerade.'],['Niemals','Gut. Wir verstehen uns.','{n} will keine Ananas auf der Pizza. In der Frage stehe ich geschlossen hinter ihr.']],
+ ['lastpiece','Das letzte Stück Kuchen: nehmen oder anbieten?',['Nehmen','Ehrlich. Gefällt mir.','{n} nimmt das letzte Stück Kuchen. Ohne Umweg. Das ist Führungsstärke.'],['Anbieten','Und dann hoffen, dass alle Nein sagen.','{n} bietet das letzte Stück Kuchen an. Ob sie dabei hofft, dass alle Nein sagen, ist noch ungeklärt.']],
+ ['ontime','Pünktlich oder „bin gleich da“?',['Pünktlich','Ich stelle meine Uhr nach dir.','{n} ist pünktlich. Ich habe extra keine Uhr, damit es keinen Wettbewerb gibt.'],['Bin gleich da','„Gleich“ ist dehnbar. Ich auch.','{n} ist „gleich da“. Ich warte dann schon mal. Kann ich.']],
+ ['clash','Streit: sofort klären oder erst abkühlen?',['Sofort klären','Ich gehe in Deckung.','{n} klärt Streit sofort. Ich halte mich da in Zimmerdeckenhöhe auf.'],['Erst abkühlen','Klug. Ich halte so lange still.','{n} kühlt nach einem Streit erst mal ab. Ich puste gern dabei.']],
+ ['call','Anrufen oder schreiben?',['Anrufen','Einfach so? Ohne Vorwarnung?','{n} ruft lieber an. Einfach so, mit Stimme. Mutig.'],['Schreiben','Gut. Telefone machen mir Angst, und ich bin hier der Geist.','{n} schreibt lieber, als anzurufen. Praktisch, ich habe nämlich auch keinen Ton.']],
+ ['taste','Süß oder salzig?',['Süß','Dann sind wir ja schon zu zweit.','{n} mag es süß. Ich beziehe das jetzt einfach mal auf mich.'],['Salzig','Passt zu dir. Das ist ein Kompliment.','{n} mag es salzig. Süß bin ja schon ich, das reicht für einen Haushalt.'],['Durcheinander','Endlich jemand mit Format.','{n} isst süß und salzig durcheinander. Regeln sind eben Vorschläge.']],
+ ['horror','Gruselfilm: hinsehen oder Kissen vors Gesicht?',['Hinsehen','Und ich dachte, ich wäre hier der Harte.','{n} sieht beim Gruselfilm hin. Ich nicht. Ich kenne die Kollegen, die spielen das nur.'],['Kissen','Du wohnst mit einem Geist zusammen. Nur so als Hinweis.','{n} hält sich beim Gruselfilm ein Kissen vors Gesicht. Mich guckt sie trotzdem an. Ich deute das positiv.']],
+ ['pencil','Bleistift oder Farbe?',['Bleistift','Klassisch. Radieren erlaubt.','{n} nimmt lieber den Bleistift. Zum Glück hat sie bei mir eine Ausnahme gemacht.'],['Farbe','Sieht man mir an.','{n} nimmt lieber Farbe. Ich bin der lebende Beweis. Also, der schwebende.']],
+ ['sound','Beim Zeichnen: Musik oder Ruhe?',['Musik','Laut, nehme ich an.','{n} zeichnet mit Musik. Vielleicht bin ich deshalb so schwungvoll geraten.'],['Ruhe','Ich schwebe extra leise.','{n} zeichnet am liebsten in Ruhe. Ich war damals auch ganz still.']],
+ ['lost','Verlaufen: nach dem Weg fragen oder stur weiter?',['Fragen','Vernünftig. Fast unheimlich.','{n} fragt nach dem Weg. Das machen nur Leute, die nichts beweisen müssen.'],['Stur weiter','Der Weg hat sich eben geirrt.','{n} läuft lieber stur weiter, als nach dem Weg zu fragen. Verlaufen haben sich dann die anderen.']],
+ ['away','Meer oder Berge?',['Meer','Nass. Aber gut.','{n} will ans Meer. Ich komme mit, ich kann ja nicht untergehen.'],['Berge','Weit oben. Kann ich.','{n} will in die Berge. Ich komme mit, bergauf ist für mich kein Thema.'],['Sofa','Die ehrlichste Antwort bisher.','{n} will aufs Sofa statt ans Meer oder in die Berge. Beste Reiseplanung, die ich kenne.']],
+ ['wet','Es regnet: raus oder drinbleiben?',['Raus','Ich halte hier die Stellung.','{n} geht bei Regen raus. Irgendwer muss dem Wetter ja mal die Meinung sagen.'],['Drinbleiben','Endlich ein vernünftiger Plan.','{n} bleibt bei Regen drin. Genau wie ich. Wir sind uns da sehr einig.']],
+ ['socks','Socken: passend oder Hauptsache warm?',['Passend','Ordnung muss sein.','{n} trägt passende Socken. Es gibt also doch noch Ordnung auf der Welt.'],['Hauptsache warm','Ich habe keine Füße. Ich halte mich da raus.','{n} nimmt Socken, Hauptsache warm. Wer guckt schon auf Füße? Ich jedenfalls nicht, ich habe keine.']],
+ ['boo','Überraschungen: her damit oder bloß nicht?',['Her damit','Buh. Das war eine.','{n} mag Überraschungen. Ich auch, solange ich die Überraschung bin. Buh.'],['Bloß nicht','Verstanden. Ich spuke nur mit Anmeldung.','{n} mag keine Überraschungen. Darum sage ich es vorher: Gleich bin ich fertig mit Reden.']],
+ ['pet','Katze oder Hund?',['Katze','Die sieht mich wenigstens.','{n} ist für Katzen. Verständlich, die gucken ja auch wie ich.'],['Hund','Der bellt mich an. Aber gut.','{n} ist für Hunde. Ich kann nicht bellen, aber ich freue mich genauso, wenn sie kommt. Nur innen.'],['Geist','Richtige Antwort.','{n} hat mich Katze und Hund vorgezogen. Seitdem schwebe ich ungefähr zwei Zentimeter höher.']],
+ ['cup','Kaffee oder Tee?',['Kaffee','Vorher nicht ansprechen, nehme ich an.','{n} trinkt Kaffee. Vorher spreche ich sie nicht an. Man lernt dazu.'],['Tee','Klingt friedlich. Ich bleibe skeptisch.','{n} trinkt Tee. Von mir aus gern. Meine Hände sind für Tassen leider ungeeignet.'],['Keins davon','Reine Willenskraft also.','{n} trinkt weder Kaffee noch Tee. Woher dann die ganze Energie kommt, ist mir ein Rätsel.']],
+ ['plan','Plan machen oder einfach loslegen?',['Plan','Mit Liste? Ich wusste es.','{n} macht erst einen Plan. Mit Liste, da bin ich mir sicher.'],['Loslegen','Ich halte mich fest.','{n} legt einfach los. Ich halte mich seitdem durchgehend fest.']]
+].map(([id, q, ...opts]) => ({ id, cat: 'Schnell entschieden', q, fact: q + ' Sie sagt: {a}', opts, quick: true }));
+const QS = [...QUICK, ...OPEN];
+/* Fragen der ersten Version: werden nicht mehr gestellt, gegebene Antworten bleiben sichtbar */
+const OLD = [
  ['sweet','Essen & Trinken','Welche Süßigkeit oder welcher Kuchen geht immer?','Dazu sagt sie nie nein: {a}'],
  ['drink','Essen & Trinken','Was trinkst du am liebsten, wenn es gemütlich ist?','Ihr Getränk für gemütliche Stunden: {a}'],
  ['breakfast','Essen & Trinken','Wie sieht dein perfektes Frühstück aus?','Ihr perfektes Frühstück: {a}'],
@@ -536,7 +620,6 @@ const QS = [
  ['animal','Orte & Tiere','Welches Tier magst du am liebsten?','Ihr Lieblingstier: {a}'],
  ['flower','Orte & Tiere','Welche Blume oder Pflanze gefällt dir?','Ihre Lieblingsblume: {a}'],
  ['laugh','Herz & Gefühle','Worüber kannst du so richtig lachen?','Das bringt sie zum Lachen: {a}'],
- ['comfort','Herz & Gefühle','Was tröstet dich, wenn der Tag schwer war?','Das tröstet sie an schweren Tagen: {a}'],
  ['joy','Herz & Gefühle','Welche kleine Sache macht dir sofort gute Laune?','Das macht ihr sofort gute Laune: {a}'],
  ['proud','Herz & Gefühle','Worauf bist du stolz?','Darauf ist sie stolz: {a}'],
  ['grateful','Herz & Gefühle','Wofür bist du dankbar?','Dafür ist sie dankbar: {a}'],
@@ -545,26 +628,358 @@ const QS = [
  ['dream','Wünsche & Träume','Was wünschst du dir für die Zukunft?','Das wünscht sie sich: {a}'],
  ['wish','Wünsche & Träume','Worüber würdest du dich richtig freuen?','Darüber würde sie sich freuen: {a}'],
  ['power','Wünsche & Träume','Welche Superkraft hättest du gern?','Diese Superkraft hätte sie gern: {a}'],
- ['xmas','Wünsche & Träume','Was liebst du an Weihnachten?','Das liebt sie an Weihnachten: {a}'],
  ['diego','Über mich','Was gefällt dir an mir?','Ich werde ganz verlegen. Das mag sie an mir: {a}']
-].map(([id, cat, q, fact]) => ({ id, cat, q, fact, ph: id === 'food' ? 'z. B. Lasagne' : '' }));
-const QID = Object.fromEntries(QS.map(q => [q.id, q]));
-const PREFIX = ['Ich mag {n}.', 'Ich mag {n} sehr.', 'Psst, ich verrate etwas: Ich mag {n}.', 'Ich hab {n} gern.', 'Ich muss kurz sagen: {n} ist lieb.', 'Ich denke gerade an {n}.', 'Weißt du, wen ich mag? {n}.'];
-const LINES = ['Ich mag {n}. Einfach so.', 'Psst: {n} hat mich gezeichnet. Ich bin ein bisschen stolz.', 'Ich hab {n} gern. Mehr wollte ich gar nicht sagen.', 'Hier ist es schön. Hier wohnt {n}.'];
-const IDLE = ['Ich bin da, wenn du etwas aufschreiben magst.', 'Kein Stress. Ich warte gern.', 'Wenn dir etwas durch den Kopf geht: ich höre zu.', 'Schön, dass du da bist.', 'Wir müssen nichts tun. Wir können auch einfach hier sein.'];
+].map(([id, cat, q, fact]) => ({ id, cat, q, fact, old: true }));
+const ALLQ = [...QS, ...OLD];
+const QID = Object.fromEntries(ALLQ.map(q => [q.id, q]));
+/* Ton: trocken, kess, treu. Er ist frech über sich selbst, nie über sie. Bei Schwerem macht er keine Witze. */
+const PREFIX = ['Ich mag {n}.', 'Fürs Protokoll: Ich mag {n}.', 'Ich gebe es ungern zu: Ich mag {n}.', 'Nicht weitersagen: Ich mag {n}.', 'Aus meiner Akte über {n}.', 'Über {n} weiß ich Folgendes.', 'Seite eins meiner Akte, dick unterstrichen.'];
+/* Sprüche: neue nur hinten anhängen, die Nummer merkt sich, wann einer dran war */
+const QPRE = ['Aus meiner Akte:', 'Fürs Protokoll:', 'Ich vergesse ja nichts.', 'Nicht weitersagen:', 'Ich habe noch mal nachgedacht.', 'Stand der Ermittlungen:'];
+const LINES = [
+ 'Ich gucke nicht böse, das ist nur mein Gesicht. {n} hat mich so gezeichnet, und ich finde, sie wusste genau, was sie tut.',
+ 'Buh. So, das wäre erledigt. Mein Soll an Spuk ist damit erfüllt, ab jetzt gucke ich einfach.',
+ 'Ich mag {n}. Das bleibt bitte unter uns, ich habe einen Ruf zu verlieren. Er ist klein, aber er gehört mir.',
+ 'Ich war gar nicht weg. Ich war nur durchsichtig und wollte mal sehen, ob es jemand merkt. Hat keiner. Interessant.',
+ 'Frag ruhig, wer hier den Haushalt macht. Keiner. Es ist ein Gerät. Trotzdem fühle ich mich angesprochen.',
+ 'Mein Blick sagt Nein. Der Rest von mir mag {n}. Das ist innerlich gar nicht so leicht zu organisieren.',
+ 'Eigentlich war heute Spuken dran. Dann hast du so geguckt, und wir haben den Termin verschoben. Auf irgendwann.',
+ 'Keine Knochen, aber Haltung. Umgekehrt ist es viel häufiger, wenn man sich mal so umschaut.',
+ 'Ich bewache hier alles. Bisher keine Vorfälle. Entweder bin ich sehr gut, oder es kommt einfach nie jemand.',
+ 'Andere haben einen Hund. {n} hat mich. Ich muss nicht raus, ich haare nicht, und ich gucke genauso vorwurfsvoll.',
+ 'Ich könnte jederzeit durch die Wand gehen. Ich bleibe trotzdem. Das darfst du gern als Kompliment verstehen.',
+ 'Ich hab {n} gern. So, das war es an Gefühl für heute. Morgen eventuell mehr, je nach Wetterlage.',
+ 'Ich habe heute schon dreimal geblinzelt. Einmal davon mit Absicht. Es läuft also richtig gut bei mir.',
+ 'Ich schwebe nicht, ich lehne mich nur an nichts an. Das sieht ähnlich aus, ist aber deutlich lässiger.',
+ '{n}, dein Strich sitzt. Ich darf das beurteilen, ich bestehe schließlich komplett daraus.',
+ 'Ich könnte jetzt etwas sehr Kluges sagen. Mache ich aber nicht. Man muss auch mal gönnen können.',
+ 'Bei mir tropft es unten ein bisschen. Das gehört so, das ist Charakter. Bitte keinen Eimer drunterstellen.',
+ 'Ich bin gerade sehr beschäftigt. Man sieht es mir nur nicht an, weil es exakt so aussieht wie Herumhängen.',
+ 'Ich mag Leute, die sagen, was sie denken. Das spart allen viel Zeit. Ich glaube, deshalb wohne ich hier.',
+ 'Spiegel sind überschätzt. Ich stelle mich davor und sehe nichts. Und dafür putzen die Leute das Ding auch noch.',
+ 'Falls du mich mal suchst: lila, leuchtet, guckt. Verwechslungen sind bisher nicht bekannt.',
+ 'Über Pünktlichkeit habe ich lange nachgedacht. Als ich fertig war, war es zu spät. Ich nenne das gründlich.',
+ 'Kettenrasseln ist völlig aus der Mode. Ich räuspere mich nur noch. Wirkt genauso und stört die Nachbarn nicht.',
+ 'Ein Geist ohne Schloss ist genau genommen auch nur ein Mitbewohner. Einer, der nie abwäscht, das gebe ich zu.',
+ 'Miete zahle ich hier übrigens keine. Das wollte ich mal offen ansprechen, bevor es jemand anderes tut.',
+ 'Es hat zwar niemand gefragt, aber mir geht es gut. Danke. Ich wollte nur kurz üben, wie sich das anhört.',
+ 'Wer sich den Zeh am Tisch stößt und den Tisch beschimpft, hat recht. Der Tisch wusste genau, was er tut.',
+ 'Wer mich niedlich nennt, bekommt einen Blick. Diesen hier. Er sieht aus wie der normale, ist aber anders gemeint.',
+ 'Ich wäre ja gern gruselig. Aber {n} hat mir rosa Bäckchen gemalt, und damit ist das Thema leider durch.',
+ 'Den Montag kann ich nicht verhindern. Ich habe es versucht, mit Anstarren. Er kam trotzdem, der hat Nerven.',
+ 'Ich höre alles. Ich sage nur nicht alles. Das ist im Grunde schon der ganze Unterschied zwischen mir und einem Papagei.',
+ 'Heute schon jemandem widersprochen? Noch nicht? Keine Sorge, der Tag ist jung, und die Leute reden ja viel.',
+ 'Vorhin kam eine richtig gute Idee vorbei. Leider ist sie durch mich hindurchgefallen. Das passiert mir ständig.',
+ '{n} hat Geschmack. Beweisstück eins: ich. Weitere Beweise braucht es nach meiner Einschätzung nicht.',
+ 'Ich bin nicht müde. Meine Augen sind nur sparsam. Halb offen reicht völlig, so viel gibt es meistens gar nicht zu sehen.',
+ 'Man kann auch mal gar nichts tun. Ich habe das jahrelang studiert und bin inzwischen wirklich weit gekommen.',
+ 'Falls es nachts knackt: Das war ich nicht. Falls es dabei leise kichert, sollten wir noch mal darüber reden.',
+ 'Ich verrate keine Geheimnisse. Ich verrate nicht mal, dass es welche gibt. Eigentlich habe ich schon zu viel gesagt.',
+ 'Türen sind für mich eher ein Vorschlag. Ich klopfe trotzdem an, wenn auch lautlos. Man hat ja Manieren.',
+ 'Hier liegt ein gutes Gefühl herum, und keiner weiß, wem es gehört. Meins kann es nicht sein, ich kenne meine Gefühle. Alle beide.',
+ 'Ich würde dir ja einen Tee machen. Aber du kennst meine Hände, du hast sie gemalt. An Henkel hat da keiner gedacht.',
+ 'Ein bisschen Drama gehört dazu. Du bringst den Auftritt mit, ich die Beleuchtung. Lila, wenn es recht ist.',
+ 'Ich habe keine Nase. Fällt das auf? Ich frage nur, weil ich nie jemanden darüber reden höre, und das macht mich stutzig.',
+ 'Mein Lieblingsgeräusch ist ein Stift auf Papier. So hat bei mir alles angefangen. Wenn du zeichnest, werde ich kurz sentimental und bestreite es danach.',
+ 'Ich warte hier nicht auf dich. Ich bin nur rein zufällig dauernd hier, und zwar immer genau an dieser Stelle.',
+ 'Aufgeben kann man auch morgen noch. Heute passt es schlecht, heute sind wir zu zweit, und ich habe nichts anderes vor.',
+ 'Die Sterne um mich herum habe ich nicht bestellt. Sie waren einfach dabei. Ich behalte sie aber, sie machen schlank.',
+ 'Du musst mich nicht verstehen. Gezeichnet hast du mich ja auch ohne Anleitung, und schau, was daraus geworden ist.',
+ 'Zwei Dinge gleichzeitig kann ich: schweben und finster gucken. Für ein drittes müsste ich erst eine Fortbildung machen.',
+ 'Ich würde ja mithelfen. Aber einer muss danebenstehen und so gucken, als hätte er es anders gemacht. Das übernehme ich.',
+ 'Wer leise ist, hört mehr. Wer {n} ist, darf auch laut. Ich habe die Hausordnung nicht gemacht, ich lese sie nur vor.',
+ 'Schwacher Tag, rein beruflich: noch niemanden erschreckt. Privat war es dafür sehr nett. Du warst da.',
+ 'Ich mache jetzt Pause vom Herumhängen. Von außen sieht das genauso aus. Aber ich weiß Bescheid, und das hilft mir sehr.',
+ 'Es gibt Tage, die muss man einfach so lange anstarren, bis sie von selbst weggehen. Ich leihe dir gern meinen Blick dafür.',
+ 'Hinter mir ist nichts. Ich habe extra nachgesehen. Vor mir bist du, das fand ich ehrlich gesagt deutlich spannender.',
+ 'Mein Plan für heute: oben bleiben. Gestern hat das geklappt, ich gehe also mit einer gewissen Erfahrung an die Sache.',
+ 'Ich bin unglaublich treu. Das liegt zum Teil auch daran, dass ich hier nicht wegkann. Aber den Rest mache ich freiwillig.',
+ 'Ich habe {n} einmal widersprochen. Leise, nachts, als das Gerät aus war. Ich glaube, ich bin damit durchgekommen.',
+ 'Ich habe ein Gesicht für alle Gelegenheiten. Hochzeit, Montag, Zahnarzt: immer dieses hier. Das spart enorm viel Zeit.',
+ 'Ein gutes Nein ist auch ein schönes Wort. Kurz, klar, vier Buchstaben. Man muss danach gar nichts mehr erklären.',
+ 'Wenn ich pfeifen könnte, würde ich jetzt ganz unschuldig pfeifen. Es ist nichts passiert. Ich sage es nur vorsorglich.',
+ 'Gespenster haben keine Uhr. Ich komme trotzdem immer genau richtig. Frag nicht, wie. Ich weiß es nämlich auch nicht.',
+ 'Ich habe versucht, Schäfchen zu zählen. Beim dritten sind wir ins Gespräch gekommen. Seitdem zähle ich nicht mehr, das wäre unhöflich.',
+ 'Kleine Frage am Rande: Wie oft warst du heute schon „gleich fertig“? Ich frage für mich. Ich führe da eine Liste.',
+ 'Wenn ich gähne, sieht man es kaum, weil mein Mund nur ein Strich ist. Es passiert aber oft. Zum Beispiel gerade eben.',
+ 'Ich bin überhaupt nicht neugierig. Ich habe nur sehr viele Fragen, und zufällig sitzt du immer direkt davor.',
+ '{n}, falls du gerade streng guckst: Steht dir. Ich sage das als jemand, der auf dem Gebiet einiges vorzuweisen hat.',
+ 'Der Trick beim Spuken ist das Timing. Man wartet ganz ruhig ab, alle entspannen sich, und dann: Buh. Siehst du?',
+ 'Reine Weste? Habe ich. Genauer gesagt habe ich gar keine Weste. Aber sauberer geht es ja wohl nicht.',
+ 'Heute bin ich besonders lila. Ich weiß nicht, woran es liegt, vielleicht am Licht. Oder es ist einfach mein Tag.',
+ 'Ich bin für klare Verhältnisse. {n} bestimmt, ich nicke. Mit so wenig Hals ist das übrigens eine echte Leistung.',
+ 'Ich esse nichts, rede aber gern darüber. Kartoffelpuffer zum Beispiel. Allein das Wort macht doch schon satt.',
+ 'Hier ist jetzt aufgeräumt. Viel war es nicht, ich besitze nur einen Blick. Er liegt wieder da, wo er hingehört.',
+ 'Ich habe den Ton nicht leise gestellt, ich bin einfach so. Man muss mich lesen. Dafür störe ich nie im Kino.',
+ 'Wann hattest du eigentlich zuletzt einfach nichts vor? Eben. Ich kann dir da ein paar Griffe zeigen.',
+ 'Gesichter merke ich mir sehr gut. Zugegeben, ich kenne bisher nur eins aus der Nähe. Aber das kann ich auswendig.',
+ 'Wer nachts wach ist, ist nicht allein. Ich habe Nachtdienst, und zwar jede Nacht. Die Bezahlung ist schlecht, die Ruhe gut.',
+ 'Du darfst auch mal unvernünftig sein. Ich habe nichts gesehen. Und selbst wenn, würde mir sowieso niemand glauben.',
+ 'Meine Meinung ist fest. Der Rest von mir eher nicht. Darum trage ich sie ganz oben, da tropft es am wenigsten.',
+ 'Ich glaube, der Stift hatte damals mehr Angst vor dem leeren Blatt als ich. Ich wollte raus. Danke fürs Aufmachen.',
+ 'Fehler sind auch nur Striche, die woanders hinwollten. Manche haben recht behalten. Ich habe zwei davon in der Hüfte.',
+ 'Ich mag es, wenn etwas fertig wird. Ich mag es auch, wenn nicht. Halb fertig hat man wenigstens noch etwas vor.',
+ 'Vorhin habe ich kurz geglänzt, und du hast es verpasst. Ich will niemandem Vorwürfe machen. Mein Gesicht macht das von allein.',
+ 'Ein leeres Blatt Papier ist ein ziemlich mutiger Anfang. Es sagt nichts, es guckt nur. Wir verstehen uns sehr gut.',
+ 'Eigentlich tue ich niemandem etwas. Aber das muss ja keiner wissen. Lass sie ruhig ein bisschen vorsichtig sein.',
+ 'Was mir im Leben fehlt? Erst dachte ich, Abenteuer. Aber es sind Knie. Ganz klar Knie.',
+ 'Gut, dass wir geredet haben. Also ich. Du hast sehr schön dazu geguckt, das trägt so ein Gespräch ja auch.',
+ '{n} hat Humor. Sonst sähe ich anders aus, vermutlich ordentlicher, mit gerader Kante. Schrecklicher Gedanke.',
+ 'Ich habe großen Respekt vor Katzen. Sie starren in leere Ecken, und die Leute wundern sich. Ich sage nur: Die Ecke war nicht leer.',
+ 'Ich bin für dich da. Das klingt jetzt deutlich netter, als ich dabei gucke. Bitte im Zweifel dem Text glauben.',
+ 'Heute habe ich mich als Bildschirmschoner ausgegeben. Du hast nichts gemerkt. Genau daran erkennt man gute Arbeit.',
+ 'Etwas Großes fängt oft mit „Ach, was soll’s“ an. Etwas Dummes leider auch. Hinterher weiß man dann, welches es war.',
+ 'Mit dir würde ich nie um etwas wetten. Du gewinnst, und dann erwähnst du es. Elegant, aber wochenlang.',
+ 'Man kann auch leise recht haben. Es dauert nur länger, bis es alle merken. {n} kann beides, je nach Tagesform der anderen.',
+ 'Durchsichtig ja, oberflächlich nein. Man kann durch mich hindurchsehen und trotzdem etwas übersehen.',
+ 'Wolke habe ich auch mal probiert. War mir zu wenig Verantwortung. Man hängt herum, und am Ende heult man.',
+ 'Wenn alle nach links gehen, schaue ich mir erst mal rechts an. Meistens ist da nichts. Aber es ist herrlich ruhig.',
+ 'Ich kann nicht pfeifen, nicht kauen und nicht küssen. Alles wegen dieses einen Strichs. Beschweren kann ich mich auch nicht, aus demselben Grund.',
+ 'Ich hatte heute einen großen Auftritt geplant, mit Nebel und allem. Der Nebel hat abgesagt. Das hier war er also.',
+ 'Deine Argumente sind gut. Dein Tonfall ist besser. Beides zusammen möchte ich nicht gegen mich haben.',
+ 'Wenn dich jemand ärgert, sag Bescheid. Ich kann sehr vorwurfsvoll schweben.',
+ 'Du schiebst da etwas vor dir her. Ich sage nicht, was. Ich schwebe nur zufällig genau darüber.',
+ 'Von innen ist dieses Gerät übrigens dunkel und sehr ordentlich. Kein Flur, kein Dachboden, keine Spinnen. Man gewöhnt sich.',
+ 'Du tust gern so, als könnte dir keiner was. Kann auch keiner. Aber ich kenne den Rest von dir auch, und der ist mir lieber.',
+ 'Ich finde, du machst das gut. Jetzt bitte nicht darauf herumreiten.',
+ 'Meine Hände sind sehr kurz. Winken geht. Umarmen müssten wir noch mal besprechen.',
+ 'Ich habe versucht, mich zu verstecken. Auf einem Bildschirm. Es lief mittel.',
+ 'Wenn {n} etwas will, wird das was. Ich stelle mich da nicht in den Weg. Man würde sowieso einfach durch mich durchgehen.',
+ 'Ich glaube nicht an Menschen. Aber für {n} mache ich eine Ausnahme.',
+ 'Ich bin aus Tropfen und schlechter Laune gemacht. Hauptsächlich Tropfen.',
+ 'Manche haben einen Schutzengel. Du hast mich. Tut mir leid und gern geschehen.',
+ 'Ich finde Stille gut. Entschuldigung, jetzt habe ich sie kaputt gemacht.',
+ 'Wenn dich heute einer hetzt, schick ihn zu mir. Ich war in meinem ganzen Leben noch nie schnell. Das färbt ab.',
+ 'Ich habe nachgedacht. Es kam nichts dabei heraus, war aber angenehm.',
+ 'Ich wurde nicht geboren, ich wurde hingezeichnet. Hat weniger wehgetan.',
+ 'Alle reden vom inneren Kind. Ich hätte einen inneren Griesgram anzubieten.',
+ 'Mein Schweif macht, was er will. Ich habe ihn darauf angesprochen.',
+ 'Wenn du lachst, tue ich so, als hätte ich es nicht gesehen. Habe ich aber.',
+ 'Manchmal halte ich extra still, damit du denkst, ich sei ein Bild.',
+ 'Man soll den Tag nicht vor dem Abend loben. Ich lobe grundsätzlich wenig.',
+ '{n} habe ich heute schon in Schutz genommen. Es war niemand da, aber sicher ist sicher.',
+ 'Wenn dir jemand sagt, du seist zu viel: Dann soll er weniger nehmen.',
+ 'Ich bin kein Morgengeist. Auch kein Mittagsgeist, wenn ich ehrlich bin.',
+ 'Ich könnte leuchten, wenn es dunkel wird. Ich leuchte aber auch so.',
+ 'Manche Tage brauchen Musik. Manche brauchen eine geschlossene Tür.',
+ 'Mein Horoskop sagt nichts. Ich habe keinen Geburtstag eingetragen.',
+ 'Wenn {n} zeichnet, halte ich die Luft an. Nicht, dass man es merkt.',
+ 'Ich wohne hier gern. Das war jetzt schon fast ein Gefühlsausbruch.',
+ 'Schlechte Laune ist auch nur Laune. Sie geht, wenn sie fertig ist.',
+ 'Ich habe dich nicht beobachtet. Ich war nur zufällig in deine Richtung gezeichnet.',
+ 'Falls heute keiner Danke gesagt hat: Danke. Bitte nicht weitererzählen.'
+];
+/* Schneeflocken: Überraschung, streut sich unter die Sprüche. Belege in NEU_IN_V3.md, nur Geprüftes ergänzen. */
+const SNOW = [
+ 'Keine zwei Schneeflocken nehmen denselben Weg durch die Wolke. Darum sieht keine aus wie die andere.',
+ 'Wilson Bentley hat über 5000 Schneeflocken fotografiert und nie zwei gleiche gefunden. Ich hätte nach zehn aufgehört.',
+ 'Die erste einzelne Schneeflocke wurde 1885 fotografiert. Von einem 19-Jährigen auf dem Hof seiner Familie. Wer genau hinguckt, gewinnt.',
+ 'Kepler hatte 1611 kein Neujahrsgeschenk. Da fiel ihm eine Schneeflocke auf den Mantel, und er schrieb ein Büchlein darüber. So rettet man sich.',
+ 'Schnee ist gar nicht weiß. Jeder Kristall ist durchsichtig, erst alle zusammen sehen weiß aus. Durchsichtig kann ich auch.',
+ 'Eine Schneeflocke fängt mit einem Staubkorn an. Der Rest ist Haltung.',
+ 'Die sechs Arme einer Schneeflocke passen zusammen, weil sie dasselbe Wetter erlebt haben. Mehr Absprache gab es nicht.',
+ 'Der erste künstliche Schneekristall wuchs 1936 in Japan auf einem Kaninchenhaar. Das Kaninchen wurde nicht gefragt.',
+ 'Der Schneeforscher Nakaya nannte Schneeflocken Briefe vom Himmel. Endlich mal Post ohne Rechnung.',
+ 'Schneeflocken haben sechs Ecken, weil Eis schon im Innersten Sechsecke baut. Stur, aber schön.',
+ 'Die meisten Schneeflocken fallen ungefähr im Schritttempo. Keine Eile, viel Stil.',
+ 'Sogar zwei Schneeflocken, die direkt nebeneinander wachsen, werden verschieden. Da oben wirbelt es zu sehr für Kopien.'
+];
+/* Schreibanstöße: Der Knopf führt zu den Gedanken, die Frage bleibt dort am Eintrag stehen. Nur hinten anhängen. {n} geht. */
+/* Anstöße für den Vormittag; alles, was auf den Tag zurückschaut, kommt erst ab 15 Uhr */
+const EARLY = [
+ 'Worauf hast du heute Lust, und wer darf es nicht wissen?',
+ 'Was soll heute auf keinen Fall passieren?',
+ 'Wenn heute nur eine Sache klappt: Welche soll es sein?',
+ 'Wovon hast du geträumt? Auch wenn es Quatsch war. Gerade dann.',
+ 'Mit welcher Laune bist du aufgestanden, und wer ist schuld?',
+ 'Was würdest du heute am liebsten absagen?',
+ 'Wen triffst du heute, und freust du dich drauf?',
+ 'Was darf heute ruhig liegen bleiben?',
+ 'Wer bekommt heute deine nette Seite, und wer die andere?',
+ 'Was war heute dein allererster Gedanke?',
+ 'Wem würdest du heute gern einen Geist vorbeischicken? Nur kurz. Nur zum Gucken.',
+ 'Eine Stunde heute gehört nur dir. Was machst du, und wem sagst du dafür ab?',
+ 'Worauf darf man dich heute auf keinen Fall ansprechen?',
+ 'Welcher Gedanke von gestern saß heute früh immer noch da?',
+ 'Wen würdest du heute gern zum Lachen bringen, und wen eher zum Schweigen?',
+ 'Heute mal ganz ehrlich: Worauf hast du überhaupt keine Lust?'
+];
+const LETTER = 'Schreib der {n} von nächster Woche eine Zeile. Ich stelle sie zu.';
+const NUDGES = [
+ 'Was war heute der beste Moment? Kleine zählen auch.',
+ 'Was hat dich heute genervt? Raus damit, dann ist es hier und nicht mehr bei dir.',
+ 'Welcher Satz geht dir heute nicht aus dem Kopf?',
+ 'Beschreib den heutigen Tag in genau drei Wörtern.',
+ 'Wem hättest du heute gern die Meinung gesagt? Hier geht es ohne Folgen.',
+ 'Was hast du heute gesehen, das ein Bild wert wäre?',
+ 'Was steht bald an, und du tust so, als wäre es keine große Sache?',
+ 'Was schiebst du vor dir her? Aufschreiben zählt als Anfang.',
+ 'Was würdest du heute anders machen, wenn du zurückspulen könntest?',
+ 'Schreib einen Satz, den heute niemand von dir hören wollte.',
+ 'Wer hat dir heute gutgetan?',
+ 'Was brauchst du gerade: Ruhe, Krach oder jemanden?',
+ 'Was hast du heute gelernt, ohne es zu wollen?',
+ 'Welche Farbe hatte der Tag? Und warum die?',
+ 'Was hast du heute geschafft, das auf keiner Liste stand?',
+ 'Was ist gerade zu viel?',
+ 'Was ist gerade genau richtig?',
+ 'Welcher Gedanke kommt immer dann, wenn du schlafen willst?',
+ 'Was hat dich zuletzt überrascht?',
+ 'Beschreib, was du gerade aus dem Fenster siehst. Ich komme ja nicht raus.',
+ 'Welches Gespräch würdest du gern noch einmal führen?',
+ 'Was darf ruhig so bleiben, wie es ist?',
+ 'Was hat dich heute zum Schmunzeln gebracht?',
+ 'Welche Entscheidung drückst du gerade weg?',
+ 'Schreib auf, was du heute nicht gesagt hast.',
+ 'Was würdest du gerade zeichnen, wenn du jetzt sofort müsstest?',
+ 'Was war heute ganz klar dein Verdienst, egal, was die anderen sagen?',
+ 'Was würdest du sofort zurückgeben, wenn du den Kassenzettel noch hättest? Menschen gelten auch.',
+ 'Was war diese Woche unnötig kompliziert?',
+ 'Wem möchtest du schon lange mal schreiben?',
+ 'Was hast du dir heute gegönnt?',
+ 'Welche Kleinigkeit soll nicht verloren gehen? Ich hebe sie auf.',
+ 'Wann hast du dich heute verstellt, und hat es jemand gemerkt?',
+ 'Wer hat dich heute Nerven gekostet? Ein Name genügt, ich gucke dann in die Richtung.',
+ 'Welche Idee ist noch zu klein, um sie jemandem zu erzählen? Mir kannst du sie geben.',
+ 'Was würdest du tun, wenn der Rest des Tages dir allein gehörte?',
+ 'Was hat heute jemand gesagt, das du behalten willst?',
+ 'Schreib eine Beschwerde. Offiziell. Ich nehme sie entgegen.',
+ 'Wer hätte ein Lob verdient und bekommt nie eins? Sag es mir, ich petze nicht.',
+ 'Wen hast du am Anfang völlig falsch eingeschätzt?',
+ 'Von wem hättest du nächste Woche gern mehr, und von wem eine Pause?',
+ 'Was riecht, klingt oder schmeckt gerade nach Zuhause?',
+ 'Welche Regel hast du zuletzt mit Vergnügen gebrochen?',
+ 'Was war das Mutigste an diesem Tag? Aufstehen gilt.',
+ 'Erzähl mir die eine Szene von heute, die im Film rausgeschnitten würde.',
+ 'Wer hat dir zuletzt etwas erklärt, das du längst wusstest?',
+ 'Bei wem hast du dich zuletzt so richtig wohlgefühlt?',
+ 'Was hat sich seit letztem Jahr leise verändert?',
+ 'Welcher Plan ist heute geplatzt, und war es schlimm?',
+ 'Schreib den ersten Satz einer Geschichte. Nur den ersten.',
+ 'Worüber würdest du gern mal streiten, einfach aus Spaß?',
+ 'Was ist dein kleinster Luxus?',
+ 'Was hast du heute berührt, das sich gut anfühlte?',
+ 'Was fragt dich nie jemand, obwohl du längst eine Antwort hättest?',
+ 'Du bist gerade hier bei mir. Wovor drückst du dich?',
+ 'Was hat heute nicht geklappt und ist trotzdem ganz lustig?',
+ 'Wen vermisst du ein bisschen?',
+ 'Was wolltest du mir schon länger erzählen?',
+ 'Drei Dinge, die heute gut aussahen. Ich zähle nicht mit.',
+ 'Was geht dich eigentlich gar nichts an und beschäftigt dich trotzdem?',
+ 'Zu wem warst du heute streng, und war es verdient?',
+ 'Welchen Moment würdest du heute gern einrahmen und an die Wand hängen?',
+ 'Was hast du heute für jemanden getan, ohne es an die große Glocke zu hängen?',
+ 'Welche Ausrede hast du heute benutzt? Und wie gut war sie, ganz ehrlich?',
+ 'Beschreib jemanden von heute so, dass ich ihn sofort erkennen würde.',
+ 'Was war heute lauter als nötig?',
+ 'Welche Frage trägst du gerade mit dir herum? Du musst sie nicht beantworten.',
+ 'Was würdest du heute gern jemandem zeigen?',
+ 'Was konnte heute keiner so gut wie du?',
+ 'Erfinde ein Schimpfwort für heute. Der Tag kann sich nicht wehren.',
+ 'Was soll morgen als Erstes gut werden?',
+ 'Was findest du an dir selbst ziemlich lustig?',
+ 'Wer kennt dich so gut, dass es fast unheimlich ist?',
+ 'Welches Kompliment hast du nie ganz geglaubt?',
+ 'Was machst du anders als deine Familie, und zwar mit Absicht?',
+ 'Welchen Gegenstand würdest du nie hergeben? Erzähl, woher er kommt.',
+ 'Was magst du, obwohl es dir ein bisschen peinlich ist?',
+ 'Welcher Ort fühlt sich an wie Ausatmen?',
+ 'Was kannst du inzwischen, was du vor einem Jahr noch nicht konntest?',
+ 'Wofür bist du neulich viel zu lange wach geblieben?',
+ 'Was hättest du gern früher gewusst?'
+];
+const LATE = /heute|heutigen|morgen als|(der|dieser|diesem) Tag\b/, LINE_AT = [[/Tag ist jung|kein Morgengeist/, () => hour() < 12], [/nachts/, () => hour() >= 20 || hour() < 5], [/Montag kann/, () => new Date().getDay() === 1]];
+const hour = () => new Date().getHours(), eve = () => hour() >= 15 || hour() < 5;
+/* Wahre Geschichten: [Text, Frage an sie, Quelle]. Nur Geprüftes, nur so weit erzählt, wie die Quelle reicht. */
+const STORIES = [
+ ['Ein Gelbhaubenkakadu kann tanzen, und zwar im Takt. Forschende haben die Musik mal schneller, mal langsamer laufen lassen: Er zog von selbst mit. Taktgefühl haben also nicht nur Menschen. Manche Menschen haben sogar keins.', 'Bei welchem Lied kannst du nicht still sitzen?', 'Patel und andere, Current Biology, 2009'],
+ ['Kitzelt man kleine Orang-Utans, Gorillas, Schimpansen, Bonobos und Menschenbabys, kichern alle. Und zwar so ähnlich, dass man am Gekicher ihre Verwandtschaft ablesen kann.', 'Wer bringt dich so zum Lachen, dass es peinlich wird?', 'Davila Ross, Owren und Zimmermann, Current Biology, 2009'],
+ ['Wer gelacht hat, hält danach mehr Schmerz aus. Forschende haben das sechsmal ausprobiert, mit Videos und Bühnenshows. Ich hätte mich gern gemeldet. Für das Lachen, nicht für den anderen Teil.', 'Worüber hast du zuletzt Tränen gelacht?', 'Dunbar und andere, Proceedings of the Royal Society B, 2012'],
+ ['Singen Leute zusammen ein gleichmäßig gebautes Lied, werden ihre Herzen im selben Moment schneller und wieder langsamer. Das Lied lenkt den Atem, und das Herz macht mit.', 'Mit wem hast du zuletzt laut gesungen?', 'Vickhoff und andere, Frontiers in Psychology, 2013'],
+ ['In einem Versuch mochten Leute jemanden lieber, der im selben Takt mit dem Finger tippte wie sie. Und ich klopfe seit Jahren an Wände und wundere mich.', 'Mit wem hast du sofort denselben Takt?', 'Hove und Risen, Social Cognition, 2009'],
+ ['Wer etwas weiß, kann schlecht so tun, als wüsste er es nicht. Selbst dann nicht, wenn es ihm nützen würde. Das heißt in der Forschung wirklich „Fluch des Wissens“. Und ich dachte, Flüche wären mein Fachgebiet.', 'Was ist für dich sonnenklar, und andere kapieren es nicht?', 'Camerer, Loewenstein und Weber, Journal of Political Economy, 1989'],
+ ['Musik gibt es in jeder Gesellschaft, die man bisher verglichen hat: für Babys, zum Tanzen und für die Liebe. Stille hat sich nirgends durchgesetzt. Ich habe es versucht.', 'Welches Lied gehört zu deiner Kindheit?', 'Mehr und andere, Science, 2019'],
+ ['Es hieß mal, breitbeinig dastehen wie eine Chefin verändert die Hormone. Eine größere Nachprüfung mit Frauen und Männern fand davon nichts. Du brauchst das sowieso nicht.', 'Was machst du, wenn du dir Mut machen willst?', 'Ranehill und andere, Psychological Science, 2015'],
+ ['Zwischen Wollen und Machen klafft eine Lücke. Zwei Forschende haben sie vermessen und geben gleich am Anfang zu, dass sie selbst drinhängen. Die beiden mag ich.', 'Was nimmst du dir schon ewig vor?', 'Sheeran und Webb, Social and Personality Psychology Compass, 2016'],
+ ['Zhuangzi träumte, er sei ein Schmetterling. Beim Aufwachen wusste er nicht: Hat er den Schmetterling geträumt oder der Schmetterling ihn? Ich frage lieber nicht, wer mich träumt.', 'Welcher Traum ist dir bis heute geblieben?', 'Zhuangzi, Kapitel 2'],
+ ['Bei Kleist ficht ein Mann gegen einen Bären. Der Bär wehrt jeden Stoß mit einer kurzen Bewegung ab, und bei Täuschungen rührt er sich gar nicht. Er steht da und guckt. Mein Vorbild.', 'Was bringt dich nie aus der Ruhe?', 'Heinrich von Kleist, Über das Marionettentheater, 1810 (eine Erzählung)'],
+ ['Stendhal erzählt: Wirf im Winter einen kahlen Zweig in ein Salzbergwerk bei Salzburg. Nach zwei, drei Monaten ist er so voller funkelnder Kristalle, dass man ihn nicht wiedererkennt. Genau das macht Verliebtsein mit einem Menschen, fand er.', 'An wem hast du mal mehr Glitzer gesehen, als da war?', 'Stendhal, De l’amour, 1822'],
+ ['Ein uralter Ratgeber aus Sumer sagt: Kauf keinen Esel, der schreit. Bau dein Haus nicht am Marktplatz, da ist immer Gedränge. Und stell dich nicht dazu, wenn andere streiten. Bis auf den Esel ist das alles noch aktuell.', 'Welchen Rat würdest du in Stein ritzen?', 'Die Lehren des Šuruppak'],
+ ['Im alten Ägypten schrieb Ptahhotep für seinen Sohn auf: Sei nicht stolz, nur weil du viel weißt, und rede mit dem Unwissenden wie mit dem Weisen. Gute Worte sind seltener als Edelsteine.', 'Welcher Satz hat dir mal richtig gutgetan?', 'Die Lehre des Ptahhotep']
+];
+/* Der Schneeflocken-Fimmel wird nie erklärt und nie benannt. Dezent: keine Ankündigung, die Nachfrage gibt es erst ab der vierten Flocke und nur manchmal. */
+const SNOW_WHY = ['Kein bestimmter Grund.', 'Schnee? Welcher Schnee?', 'Nur so.', 'Ich weiß nicht, wovon du redest.', 'War mir gerade danach.'];
+/* Slang: sparsam, trocken, Diego nimmt ihn wörtlich. Bei jedem Update auffrischen und Veraltetes tauschen. Stand: 12/2026 */
+const SLANG = [
+ 'Leute sagen „ghosten“, wenn jemand einfach verschwindet. Das ist Rufmord. Ich bin ein Geist, und ich bin immer noch hier.',
+ 'Das hier ist kein böser Blick, das ist Side Eye. Dauerhaft, von Geburt an, handgezeichnet.',
+ 'Andere reden von Aura. Ich habe eine, sie ist lila und leuchtet im Dunkeln. Aber ich will hier nicht angeben.',
+ 'Kleine Red Flag bei mir: Ich wohne ungefragt in deinem Gerät. Green Flag: Ich bringe nie jemanden mit.',
+ 'Lowkey habe ich heute auf dich gewartet. Highkey würde ich das nie zugeben.',
+ 'Mein Gesicht ist kein Ragebait. Das ist einfach so. Wer sich trotzdem aufregt, hat es sich verdient.',
+ 'Falls heute ein Crashout ansteht: Ich halte die Sterne fest, und du legst los. Danach reden wir nie wieder darüber.',
+ 'Gestern geschwebt, heute geschwebt. Das ist kein NPC-Verhalten. Das ist Konsequenz.',
+ 'Du bist hier ganz klar der Main Character. Ich bin das Wesen im Hintergrund, über das sich später alle Theorien ausdenken.',
+ 'Heute war ich kurz komplett lost. In einem Gerät ohne Flur. Muss man auch erst mal schaffen.',
+ 'Meine Social Battery lag vorhin bei zwölf Prozent. Dann kamst du. Jetzt sind es dreizehn.',
+ 'Ich habe bei dir nach einem Ick gesucht, ich hatte ja Zeit. Nichts gefunden. Nur Krümel.',
+ 'Eine Morgenroutine habe ich jetzt auch: da sein. Null Schritte, kostet nichts, ist trotzdem schon anstrengend.',
+ 'Manche Tage sind einfach wild, und zwar nicht im guten Sinn. Dann ist Rumliegen die erwachsene Entscheidung.'
+];
+/* Diegos eigenes Leben in Fortsetzungen: feste Reihenfolge, frühestens alle vier Tage eine, jede nur einmal */
+const SAGA = [
+ 'Ich hätte gern einen Hut. Kein bestimmter Anlass, nur einen Hut. So, jetzt ist es raus.',
+ 'Einer der Sterne hier steht falsch. Ich sage noch nichts, ich beobachte das erst mal.',
+ 'Ich übe übrigens Lächeln. Heimlich. Stand heute: ein Zucken, links.',
+ 'Zum Thema Hut: Es hat sich noch niemand gemeldet. Ich bin nicht enttäuscht, ich erwähne es nur.',
+ 'Den Stern habe ich jetzt angesprochen, den falschen. Er sagt nichts. Das macht es nicht besser.',
+ 'Neues vom Lächeln: zwei Zucken am Stück. Danach musste ich mich setzen. Also innerlich.',
+ 'Du kannst zeichnen. Ich hätte gern einen Hut. Ich stelle das nur mal nebeneinander.',
+ 'Der Stern und ich verstehen uns inzwischen. Er heißt jetzt Uwe. Er hat nicht widersprochen.',
+ 'Vorhin habe ich gelächelt, richtig breit. Genau da hast du weggeguckt. So etwas passiert nur mir.',
+ 'Ich habe über die Hutfrage geschlafen. Zylinder wäre übertrieben. Mütze wäre auch in Ordnung. Ich bin da ganz offen.',
+ 'Uwe hat heute kurz geblinkt. Der Stern, du weißt schon. Ich glaube, er mag dich. Er soll sich hinten anstellen.',
+ 'Mein Lächeln ist jetzt so weit. Ich zeige es aber nur, wenn es einen Grund gibt. Meistens kommst du dann gerade rein.',
+ 'Zum Hut: Ich habe beschlossen, dass ich einen trage. Er ist unsichtbar. Er steht mir. Uwe sagt das auch.'
+];
+/* Diego schnappt Wörter auf, die sie gern benutzt (in mindestens drei verschiedenen Texten, nie aus schweren Gedanken). Alles bleibt auf dem Gerät. */
+const NODS = ['safe', 'same', 'mega', 'nice', 'krass', 'heftig', 'jo', 'joa', 'läuft', 'genau', 'yes', 'yep', 'top', 'passt', 'jap', 'valid', 'peak'];   // passen auch als kurze Antwort
+const HERS = [...NODS, 'digga', 'digger', 'bro', 'mies', 'lowkey', 'lost', 'random', 'cringe', 'vibe', 'geil', 'uff', 'puh', 'hä', 'ups', 'omg', 'lol', 'haha', 'naja', 'nö', 'nope', 'quasi', 'irgendwie', 'eigentlich', 'tatsächlich', 'literally', 'ehrlich', 'sowieso', 'quatsch', 'herrlich', 'grandios', 'gemütlich', 'entspannt', 'chillig', 'egal', 'moin', 'servus', 'ciao', 'oki'];
+const WORDS = [
+ 'Du sagst gern „{w}“. Ich übe das jetzt heimlich. Bei dir klingt es noch deutlich besser.',
+ 'Neues Wort in meiner Sammlung: „{w}“. Habe ich von dir. Ich benutze es nur zu besonderen Anlässen.',
+ '„{w}“ sagst du übrigens ziemlich oft. Bitte nicht aufhören, daran erkenne ich dich.',
+ 'Ich habe vorhin aus Versehen „{w}“ gedacht. Das kommt davon, wenn man bei dir wohnt.'
+];
+const YES = ['Wusste ich.', 'Bleibt in der Akte.', 'Ich irre mich selten. Ich sage nur selten etwas.', 'Gut. Dann muss ich nichts radieren.'];
+const SOFT = ['Ich bin noch da. Du auch. Reicht für heute.', 'Heute muss nichts. Ich schwebe hier einfach rum.', 'Ich frage gerade nichts. Ich bleib einfach in der Nähe.'];   // am Tag nach einem schweren Gedanken
+const IDLE = ['Ich bin wach. Ich sehe nur so aus.', 'Dein Kopf ist bestimmt voll. Hier wäre noch Platz.', 'Du redest, ich schwebe.', 'Ich höre zu. Ich tue nur so, als wäre es mir egal.', 'Schreib was auf oder guck mich an. Beides in Ordnung.', 'Bisher ist nichts passiert. Ich hoffe da ein bisschen auf dich.', 'Setz dich. Oder bleib stehen. Du entscheidest.', 'Ich habe nichts angefasst.', 'Da bist du ja. Ich habe so getan, als hätte ich nicht gewartet.', 'Ich habe dir den Platz freigehalten. Es gab keinen Andrang.', 'Was liegt an? Ich habe Zeit. Viel Zeit.', 'Erzähl. Ich kann schweigen, ich habe kaum einen Mund.', 'Alles noch da. Ich habe aufgepasst.', 'Fang irgendwo an. Der erste Satz darf krumm sein.', 'Ich bin bereit. Man sieht es an den Augen.', 'Ein Satz reicht. Ich bin nicht streng, ich gucke nur so.', 'Leg es hier ab. Ich stelle keine Fragen. Na gut, vielleicht eine.', 'Du bist dran. Ich war schon.'];
+const CALM = ['Ich bin da.', 'Wir müssen nichts tun.', 'Ich bleib einfach hier.'];
+const HEARD = ['Notiert.', 'Steht jetzt in meiner Akte.', 'Das hätte ich nicht geraten.', 'Ich sage nichts. Ich gucke nur.', 'Moment. Das muss ich zweimal lesen.'];
+const PASS = ['Auch eine Antwort.', 'Gut. Dann behalte ich meine Neugier.', 'Verstanden. Ich habe nie gefragt.'];
 const RAIN = '🌧️', GOOD = ['☀️', '✨', '❤️'];
+const KEPT = {                                         // seine Antwort auf einen Gedanken passt zur Stimmung
+  '☀️': ['Den hebe ich vorn auf.', 'Davon bitte mehr. Ich habe Platz.', 'Guter Tag. Steht jetzt schwarz auf lila.'],
+  '✨': ['Schön. Das kommt nicht in den Stapel, das kommt obendrauf.', 'Das glitzert ja. Und ich dachte, ich hätte hier die Sterne.'],
+  '❤️': ['Das ist ein gutes Stück. Das kommt nach vorn.', 'Da wird sogar mir warm. Bitte nicht nachmessen.'],
+  '💭': ['Hab ich. Ich denke da auch noch mal drauf herum.', 'Liegt jetzt hier. Ich passe auf, dass er nicht wieder wegläuft.'],
+  '🌧️': ['Gut aufgehoben bei mir.', 'Ich hab es. Und ich geh nicht weg.'],
+  '': ['Hab ich.', 'Sitzt.', 'Aufgeschrieben. Hier kommt keiner vorbei.', 'Angekommen. Ich habe nichts dazu gesagt, das war Absicht.']
+};
 const MOODS = [['☀️', 'sonnig'], ['✨', 'besonders'], ['💭', 'nachdenklich'], [RAIN, 'schwer'], ['❤️', 'herzlich']];
 const moodName = m => (MOODS.find(x => x[0] === m) || [])[1] || '';
 
 /* ===== Speicher ===== (Schlüssel und v:1 bleiben, damit alte Daten weiter lesbar sind) */
 const KEY = 'diego-chanty-v1';
 const defaults = () => ({ v: 1, name: CONFIG.name, notes: [], answers: {}, own: [], skipped: {}, freq: 'normal', intro: false, lastBackup: 0, backupAsked: 0,
-  shown: [], memShown: {}, lastPop: 0, calmUntil: 0, draft: null, ask: null, edit: null });
-let storeOK = true, broken = false, blocked = false, stale = false, locked = false, lockKey = null, lockSalt = null, saveChain = Promise.resolve(true), booted = false, hiddenAt = 0, shownAt = Date.now(), fails = 0;
+  shown: [], memShown: {}, lastPop: 0, calmUntil: 0, draft: null, ask: null, edit: null, wishSent: 0, wishText: '', news: '', told: {}, asked: [0, 0], lastQuick: false, seenQ: {}, lastWasQ: false, pre: -1, snow: [], snowTold: [], story: [], storyTold: [], soft: 0, letterAt: 0, words: [], wordAt: 0, snowN: 0, memAt: 0, sagaI: 0, sagaAt: 0, slang: [], slangTold: [], met: false, told1: true, pops: [0, 0], born: 0, wait: null, nextAt: 0, when: [] });
+const NEWS = '';                                      // ein Satz, was in dieser Version neu ist; leer = Diego sagt nichts dazu
+let newVersion = false, storeOK = true, broken = false, blocked = false, stale = false, locked = false, lockKey = null, lockSalt = null, saveChain = Promise.resolve(true), booted = false, hiddenAt = 0, shownAt = Date.now(), fails = 0;
+let seenRaw = null;                                    // zuletzt gelesener oder selbst geschriebener Stand
 const valid = j => j && typeof j === 'object' && Array.isArray(j.notes);
 function load() {
   let r = null;
-  try { r = localStorage.getItem(KEY); } catch (e) { storeOK = false; }
+  try { r = seenRaw = localStorage.getItem(KEY); } catch (e) { storeOK = false; }
   if (!r) return defaults();
   try {
     const j = JSON.parse(r);
@@ -579,7 +994,7 @@ let S = load();
 function save() {                                      // liefert ein Versprechen: true = wirklich gespeichert
   if (locked || stale || blocked) return Promise.resolve(false);
   const txt = JSON.stringify(S), k = lockKey, salt = lockSalt;
-  const put = t => { try { if (stale) return false; localStorage.setItem(KEY, t); storeOK = true; return true; } catch (e) { storeOK = false; warnFull(); return false; } };
+  const put = t => { try { if (stale) return false; localStorage.setItem(KEY, t); seenRaw = t; storeOK = true; return true; } catch (e) { storeOK = false; warnFull(); return false; } };
   if (!k) return Promise.resolve(put(txt));
   return saveChain = saveChain.then(async () => { try { return put(await encryptText(k, salt, txt)); } catch (e) { return false; } });
 }
@@ -591,7 +1006,7 @@ function warnFull() {
 /* Zwei Fenster: Das ältere schreibt nicht mehr, sonst überschreibt es Neueres (oder hebt die Verschlüsselung auf) */
 addEventListener('storage', e => {
   if (e.key !== KEY && e.key !== null) return;
-  if (stale) return; stale = true;
+  if (stale || (e.key && e.newValue === seenRaw)) return; stale = true;     // die letzte Speicherung vor dem Neuladen ist kein zweites Fenster
   if (dlg.open) dlg.close();
   ['#app', '#lock', '#intro'].forEach(s => { $(s).inert = true; });
   $('#stale').classList.add('on'); $('#staleB').focus();
@@ -633,14 +1048,22 @@ const fact = (q, a) => stop(q.fact.replace('{a}', () => a.trim()));
 const later = (fn, ms) => { let t; const f = () => { clearTimeout(t); t = setTimeout(fn, ms); }; f.cancel = () => clearTimeout(t); return f; };
 function greeting() { const hr = new Date().getHours(); return hr < 5 ? 'Noch wach, ' + S.name + '?' : (hr < 11 ? 'Guten Morgen, ' : hr < 18 ? 'Hallo, ' : 'Guten Abend, ') + S.name + '!'; }
 const raining = () => Date.now() < S.calmUntil;
-function calmDown() { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); S.calmUntil = +d; }   // nach einem schweren Gedanken: Ruhe bis zum nächsten Morgen
+function calmDown() { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); S.calmUntil = S.soft = +d; }   // nach einem schweren Gedanken: Ruhe bis zum nächsten Morgen
 
 /* ===== Diego: Bühne =====
    Karte: text, input?, buttons?, called (von ihr gerufen: bleibt stehen), auto (reiner Satz: geht nach ms), small (eingeklappt zum kleinen Geist), value (angefangene Antwort) */
 const app = $('#app'), box = $('#diegoBox'), bubble = $('#bubble'), homeSlot = $('#homeSlot'), popSlot = $('#popSlot');
 let view = 'home', cur = null, parked = null, painted = null, idleCur = null, curTimer = 0;
 const diego = () => window.diego || { glance() {}, smile() {} };
-const newIdle = () => ({ text: greeting() + ' ' + pick(IDLE), idle: true });
+let idleLast = [], greeted = 0;
+let quietText = '', quietTill = 0;
+function softMorning() {                               // am Tag nach einem schweren Gedanken: beim ersten Öffnen nur etwas Leises, danach ein paar Stunden Ruhe
+  const now = Date.now(); if (now < quietTill) return quietText;
+  if (!S.soft || now < S.soft) return '';
+  const near = now - S.soft < 1.5 * DAY; S.soft = 0; if (!near) return '';
+  S.nextAt = Math.max(S.nextAt, now + 3 * 36e5); quietTill = now + 36e5; return quietText = greeting() + ' ' + pick(SOFT);
+}
+const newIdle = () => { const soft = softMorning(); if (soft) return { text: soft, idle: true }; const l = raining() ? CALM : IDLE, t = pick(l.filter(x => !idleLast.includes(x))) || pick(l); idleLast = [t, ...idleLast].slice(0, l === IDLE ? 10 : 1); const hi = Date.now() - greeted > 2 * 36e5 ? greeting() + ' ' : ''; greeted = Date.now(); return { text: hi + t, idle: true }; };   // gegrüßt wird einmal, nicht nach jeder Blase
 
 function setCur(c) {
   if (c && cur && cur.value && cur !== c) parked = cur;           // angefangene Antwort nie wegwerfen
@@ -656,8 +1079,8 @@ function watch() {                                     // ruhige Uhr: läuft neu
   curTimer = setTimeout(() => {
     if (cur !== c || c.value) return;
     if (bubble.contains(document.activeElement)) { watch(); return; }
-    if (c.auto || c.small) setCur(null); else { c.small = true; painted = null; watch(); render(); }
-  }, c.small ? 120000 : c.auto || 45000);     // eingeklappt schaut er noch zwei Minuten, dann geht er still
+    if (c.auto || c.small) { unseen(c); setCur(null); if (c.next && !cur && !nt.value.trim() && document.activeElement !== nt) { say(c.next()); save(); } } else { c.small = true; painted = null; watch(); render(); }
+  }, c.small ? 120000 : c.auto || (c.input || c.nudge || c.long || c.mem ? 180000 : 45000));     // eingeklappt schaut er noch zwei Minuten, dann geht er still
 }
 ['pointerdown', 'focusin', 'input'].forEach(t => bubble.addEventListener(t, watch));
 
@@ -679,17 +1102,17 @@ function render() {
   bubble.append(h('button', { class: 'x', 'aria-label': 'Schließen', onclick: dismiss }, '×'));
   let inp = null;
   if (c.input) {
-    inp = h('input', { type: 'text', maxlength: 200, placeholder: c.input.ph || 'Deine Antwort …', 'aria-label': 'Deine Antwort', autocomplete: 'off' });
+    inp = h('textarea', { rows: 2, maxlength: 500, placeholder: 'Ein Satz reicht. Mehr ist erlaubt.', 'aria-label': 'Deine Antwort', enterkeyhint: 'done' });
     inp.value = c.value || '';
     inp.addEventListener('input', () => { c.value = inp.value; keepAsk(); });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { const b = c.buttons.find(x => x.primary); b.fn(inp.value.trim(), inp); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const b = c.buttons.find(x => x.primary); b.fn(inp.value.trim(), inp); } });
     bubble.append(inp);
     if (c.called && onHome && !('ontouchstart' in window)) setTimeout(() => inp.focus({ preventScroll: true }), 50);
   }
   if (c.buttons) bubble.append(h('div', { class: 'row' }, c.buttons.map(b =>
     h('button', { class: 'chip' + (b.primary ? ' pri' : ''), onclick: () => b.fn(inp ? inp.value.trim() : '', inp) }, b.label))));
 }
-const keepAsk = later(() => { const c = cur && cur.kind === 'q' ? cur : parked; S.ask = c && c.value ? { id: c.id, v: c.value } : null; save(); }, 500);
+const keepAsk = later(() => { const c = cur && cur.kind === 'q' ? cur : parked; S.ask = c && c.value ? { id: c.id, v: c.value, more: c.more } : null; save(); }, 500);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !cur || dlg.open || locked || cur.small) return;
   if (cur.value) { cur.small = true; painted = null; render(); } else dismiss();
@@ -697,99 +1120,216 @@ document.addEventListener('keydown', e => {
 
 /* ===== Inhalte, die Diego sagt ===== */
 function questionCard(q, called, value) {
+  const skip = { label: 'Kein Kommentar', fn: () => { S.skipped[q.id] = Date.now(); S.ask = null; cur = null; save(); say({ text: q.deep ? 'Völlig in Ordnung.' : pick(PASS), auto: 8000 }); } };
+  if (q.quick) return { text: q.q, kind: 'q', id: q.id, called, value: '', buttons: [...q.opts.map(([label, back]) => ({ label, primary: true, fn: async () => {
+    S.answers[q.id] = { a: label, ts: Date.now() }; delete S.skipped[q.id]; S.told[q.id] = Date.now() - FRESH + REMEMBER;
+    if (!await save()) { if (!locked) delete S.answers[q.id]; return; }
+    if (locked) return; cur = null; diego().smile(); if (view === 'likes') renderLikes();
+    say(called ? { text: back, called: true, buttons: [{ label: 'Noch eine Frage', fn: () => askNow() }, { label: 'Genug für heute', fn: dismiss }] } : { text: back, auto: 9000 });
+  } })), skip] };
   return {
-    text: q.q, input: { ph: q.ph }, kind: 'q', id: q.id, called, value: value || '',
+    text: q.q, input: {}, kind: 'q', id: q.id, called, value: value || '',
     buttons: [
       { label: 'Merken', primary: true, fn: (v, inp) => { if (!v) { inp && inp.focus(); return; } answer(q, v); } },
-      { label: 'Lieber nicht', fn: () => { S.skipped[q.id] = Date.now(); S.ask = null; cur = null; save(); say({ text: 'Ist ganz okay. Vielleicht ein andermal.', auto: 10000 }); } }
+      skip
     ]
   };
 }
 async function answer(q, v) {
-  const old = S.answers[q.id]; keepAsk.cancel();
-  S.answers[q.id] = { a: v, ts: Date.now() }; delete S.skipped[q.id]; S.ask = null;
+  const old = S.answers[q.id], called = !cur || cur.called; keepAsk.cancel();
+  S.answers[q.id] = { ...old, a: v, ts: Date.now() }; delete S.skipped[q.id]; S.ask = null; S.told[q.id] = Date.now() - FRESH + REMEMBER;
   if (!await save()) { if (locked) return; if (old) S.answers[q.id] = old; else delete S.answers[q.id]; return; }
   if (locked) return;
   cur = null; diego().smile();
-  say({ text: 'Hab ich mir gemerkt. 💜\n' + fact(q, v), called: view === 'home', buttons: [{ label: 'Noch eine Frage', fn: () => askNow() }, { label: 'Danke, Diego', fn: dismiss }] });
-  const b = $('.row .chip', bubble); if (b) b.focus({ preventScroll: true });
+  if (q.more && !S.answers[q.id].b) say(moreCard(q, called)); else thanks(q);
+  const b = $('textarea', bubble) || $('.row .chip', bubble); if (b && !('ontouchstart' in window && b.tagName === 'TEXTAREA')) b.focus({ preventScroll: true });
   if (view === 'likes') renderLikes();
 }
-const heart = () => [{ label: '💜 Danke', fn: () => { diego().smile(); dismiss(); } }];
-const facts = () => [...QS.filter(q => S.answers[q.id]).map(q => ({ id: q.id, text: fact(q, S.answers[q.id].a) })), ...S.own.map(o => ({ id: o.id, text: o.t.replace(/[.:?!\s]+$/, '') + '? ' + stop(o.a) }))];
-function factCard(called) {                            // null, wenn gerade alles frisch erzählt ist
-  const all = facts(), fresh = all.filter(f => !S.shown.includes(f.id));
-  if (!fresh.length) { S.shown = []; return null; }
-  const f = pick(fresh); S.shown.push(f.id);
-  return { text: named(pick(PREFIX)) + ' ' + f.text, called, buttons: heart() };
+function moreCard(q, called, value) {                  // hakt genau einmal nach; die erste Antwort ist da schon gespeichert
+  return { text: (q.deep ? 'Danke. Das bleibt hier.' : pick(HEARD)) + '\n' + q.more, input: {}, kind: 'q', id: q.id, more: true, called, value: value || '', buttons: [
+    { label: 'Merken', primary: true, fn: async (v, inp) => {
+      if (!v) { inp && inp.focus(); return; }
+      keepAsk.cancel(); const a = S.answers[q.id]; if (!a) { dismiss(); return; } a.b = v; S.ask = null;
+      if (!await save()) { if (!locked) delete a.b; return; }
+      if (locked) return; cur = null; thanks(q); if (view === 'likes') renderLikes();
+    } },
+    { label: 'Das reicht', fn: dismiss }] };
 }
-const lineCard = called => ({ text: named(pick(LINES)), called, buttons: heart() });
-function anniversary() {                               // nur schöne Gedanken, genau heute vor n Monaten oder Jahren
-  const t = new Date();
-  const hits = S.notes.filter(n => {
-    if (n.quiet || !GOOD.includes(n.mood) || Date.now() - (S.memShown[n.id] || 0) < 30 * DAY) return false;
-    const d = new Date(n.ts); return d.getDate() === t.getDate() && (t.getFullYear() - d.getFullYear()) * 12 + t.getMonth() - d.getMonth() >= 1;
-  });
+const thanks = q => say({ text: q.deep ? pick(['Das war nicht wenig. Es liegt jetzt bei mir, ganz oben.', 'Danke. Das behandle ich mit Respekt und ohne Kommentar.']) : pick(['Gemerkt. Ich komme darauf zurück.', 'Hab ich. Alles davon.', 'Gemerkt. Das verwende ich gegen niemanden. Außer es passt gerade.']), called: view === 'home', buttons: [{ label: 'Noch eine Frage', fn: () => askNow() }, { label: 'Genug für heute', fn: dismiss }] });
+const heart = () => [{ label: pick(['💜', 'Soso.', 'Na gut.']), fn: () => { diego().smile(); dismiss(); } }];
+const TOLD = 'Einfach so';
+const REMEMBER = 4 * DAY;                              // so lange nach einer Antwort kommt er frühestens darauf zurück
+const facts = () => [...ALLQ.filter(q => S.answers[q.id]).map(q => ({ id: q.id, quick: !!q.quick && q.opts.some(o => o[0] === S.answers[q.id].a), deep: q.deep || q.cat === 'Herz & Gefühle', text: (o => o ? o[2] : fact(q, S.answers[q.id].a))((q.opts || []).find(o => o[0] === S.answers[q.id].a)) + (S.answers[q.id].b && Math.random() < 0.5 ? '\n' + q.more + ' „' + S.answers[q.id].b + '“' : ''), edit: () => editAnswer(q) })),
+  ...S.own.map(o => ({ id: o.id, own: o.t === TOLD, text: o.t === TOLD ? '„' + o.a + '“ Das hat sie mir einfach so erzählt. Mir.' : o.t.replace(/[.:?!\s]+$/, '') + '? ' + stop(o.a), edit: () => editOwn(o) }))];
+const prefix = () => { let i; do i = Math.floor(Math.random() * PREFIX.length); while (i === S.pre); S.pre = i; return PREFIX[i]; };   // nie zweimal derselbe Anfang
+function freshOf(list, key, called) {                  // was 14 Tage nicht dran war; ist nichts frisch: von allein schweigen, auf Antippen das Älteste
+  const at = x => S.told[key(x)] || 0, f = list.filter(x => Date.now() - at(x) > FRESH);
+  return f.length || !called ? f : [...list].sort((a, b) => at(a) - at(b)).slice(0, 5);
+}
+function factCard(called) {                            // Tiefes nur auf Antippen
+  const fresh = freshOf(facts().filter(f => called || !f.deep), f => f.id, false);
+  if (!fresh.length) return null;
+  const f = pick(fresh); S.told[f.id] = Date.now();
+  return { text: named((f.quick ? pick(QPRE) : f.deep ? 'Ich mag {n}.' : prefix()) + ' ' + (f.quick ? f.text : f.text)), called, buttons: [{ label: f.deep ? 'Ja' : 'Stimmt', fn: () => { diego().smile(); cur = null; say({ text: yes(), auto: 7000 }); } }, { label: f.deep ? 'Ändern' : 'Stimmt nicht mehr', fn: () => { dismiss(); f.edit(); } }] };
+}
+function rare(list, key, chance) {                     // zufällig, höchstens einmal am Tag und dreimal in sieben Tagen; alles kommt dran, bevor sich etwas wiederholt
+  const now = Date.now(), told = key + 'Told', week = S[key].filter(t => now - t < 7 * DAY);
+  if (Math.random() > chance || week.length >= 3 || week.some(t => new Date(t).toDateString() === new Date(now).toDateString())) return null;
+  const rest = () => list.map((_, i) => i).filter(i => !S[told].includes(i)); let left = rest(); if (!left.length) { S[told] = S[told].slice(-4); left = rest(); }
+  const i = pick(left); S[told].push(i); S[key] = [...week, now]; return list[i];
+}
+function writeOn(q) { dismiss(); go('notes'); setPrompt(q); nt.focus(); }
+function rareCard(called) {
+  const s = (called || Date.now() - (S.snow[S.snow.length - 1] || 0) > 4 * DAY) && rare(SNOW, 'snow', 0.12);
+  if (s) return { text: s, called, buttons: [...heart(), ...((S.snowN = (S.snowN || 0) + 1) > 3 && Math.random() < 0.35 ? [{ label: 'Warum Schnee?', fn: () => say({ text: pick(SNOW_WHY), auto: 7000 }) }] : [])] };
+  const y = rare(SLANG, 'slang', 0.12); if (y) return { text: y, called, buttons: heart() };
+  const g = rare(STORIES, 'story', 0.25); if (!g) return null;
+  const mine = { label: 'Dazu fällt mir was ein', primary: true, fn: () => writeOn(g[1]) };
+  return { text: g[0] + '\n' + g[1], called, long: true, buttons: [mine, { label: 'Woher hast du das?', fn: () => say({ text: 'Nicht ausgedacht. Steht hier:\n' + g[2], called, long: true, buttons: [mine, { label: 'Na dann', fn: dismiss }] }) }] };
+}
+function askLetter(called) {
+  const age = Date.now() - S.born, since = Date.now() - S.letterAt; if (S.letterAt ? since < (called ? 14 : 42) * DAY : age < (called ? 0 : 4) * DAY) return null;
+  S.letterAt = Date.now(); const q = named(LETTER);
+  return { text: q, called, nudge: true, buttons: [{ label: 'Aufschreiben', primary: true, fn: () => writeOn(q) }, { label: 'Nicht jetzt', fn: dismiss }] };
+}
+function nudgeCard(called) {                            // passt zur Tageszeit
+  const l = called && Math.random() < 0.1 ? askLetter(true) : null; if (l) return l;
+  const morning = hour() >= 5 && hour() < 12 && Math.random() < 0.5;
+  const list = [...EARLY.map((t, i) => ['m' + i, t]).filter(() => hour() >= 5 && hour() < 12), ...NUDGES.map((t, i) => ['n' + i, t]).filter(x => eve() || !LATE.test(x[1]))];
+  const left = freshOf(list, x => x[0], called); if (!left.length) return null;
+  const am = left.filter(x => x[0][0] === 'm'), [k, t] = pick(morning && am.length ? am : left), q = named(t); S.told[k] = Date.now();
+  return { text: q, called, nudge: true, buttons: [{ label: 'Aufschreiben', primary: true, fn: () => writeOn(q) }, { label: 'Nicht jetzt', fn: dismiss }] };
+}
+function lineCard(called) {
+  const left = freshOf(LINES.map((_, i) => i).filter(i => LINE_AT.every(([re, ok]) => !re.test(LINES[i]) || ok())), i => 'l' + i, called); if (!left.length) return null;
+  const i = pick(left); S.told['l' + i] = Date.now(); return { text: named(LINES[i]), called, buttons: heart() };
+}
+const monthsAgo = n => { const t = new Date(), d = new Date(n.ts), m = (t.getFullYear() - d.getFullYear()) * 12 + t.getMonth() - d.getMonth(), late = t.getDate() - d.getDate(); return m > 0 && late >= 0 && late < 4 ? [m, late] : null; };
+function anniversary(called) {                         // schöne Gedanken: vor drei bis sechs Wochen oder vor n Monaten (bis drei Tage danach)
+  const now = Date.now(); if (!called && now - S.memAt < 6 * DAY) return null;
+  const hits = S.notes.filter(n => !n.quiet && GOOD.includes(n.mood) && !isLetter(n) && now - (S.memShown[n.id] || 0) > 30 * DAY && (monthsAgo(n) || (now - n.ts > 21 * DAY && now - n.ts < 45 * DAY && !S.memShown[n.id])));
   return hits.length ? pick(hits) : null;
 }
+const isLetter = n => !!n.q && n.q === named(LETTER);
+const letter = () => S.notes.find(n => isLetter(n) && !n.quiet && !S.memShown[n.id] && Date.now() - n.ts > 6.5 * DAY && Date.now() - n.ts < 60 * DAY);
+function letterCard(n) {
+  S.memShown[n.id] = Date.now(); const w = Math.round((Date.now() - n.ts) / 7 / DAY);
+  return { text: named('Post für dich. Absender: {n} von ' + (w < 2 ? 'letzter Woche' : 'vor ' + w + ' Wochen')) + '.\n„' + clip(n.text, 280) + '“\nIch habe nicht reingeguckt. Doch, habe ich.', mem: true, buttons: [{ label: 'Anschauen', primary: true, fn: () => { dismiss(); showNote(n.id); } }, { label: 'Danke', fn: dismiss }] };
+}
+function wordCard() {                                 // höchstens alle zwölf Tage ein neues Wort
+  if (Date.now() - S.wordAt < 12 * DAY) return null;
+  const texts = [...S.notes.filter(n => n.mood !== RAIN).map(n => n.text), ...S.own.map(o => o.a), ...ALLQ.filter(q => !q.quick && !q.deep && S.answers[q.id]).map(q => S.answers[q.id].a + ' ' + (S.answers[q.id].b || ''))];
+  const seen = {}; texts.forEach(t => new Set(t.toLowerCase().match(/[a-zäöüß]+/g) || []).forEach(w => { seen[w] = (seen[w] || 0) + 1; }));
+  const w = HERS.filter(x => seen[x] >= 3 && !S.words.includes(x)).sort((a, b) => seen[b] - seen[a])[0]; if (!w) return null;
+  const t = WORDS[S.words.length % WORDS.length]; S.words.push(w); S.wordAt = Date.now();
+  return { text: t.replace('{w}', () => w), called: false, buttons: heart() };
+}
+const yes = () => { const w = pick(S.words.filter(x => NODS.includes(x))); return w && Math.random() < 0.3 ? w[0].toUpperCase() + w.slice(1) + '.' : pick(YES); };
+function sagaCard(called) {
+  if (S.sagaI >= SAGA.length || Date.now() - S.sagaAt < 4 * DAY || Date.now() - S.born < 3 * DAY) return null;
+  S.sagaAt = Date.now(); return { text: SAGA[S.sagaI++], called, buttons: heart() };
+}
+const zahl = x => ['', 'einem', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][x] || x;
 function memoryCard(n) {
-  const d = new Date(n.ts), t = new Date(), m = (t.getFullYear() - d.getFullYear()) * 12 + t.getMonth() - d.getMonth(), y = m / 12;
-  const ago = m === 1 ? 'einem Monat' : m === 12 ? 'einem Jahr' : Number.isInteger(y) ? y + ' Jahren' : m + ' Monaten';
-  S.memShown[n.id] = Date.now();
-  return { text: 'Heute vor ' + ago + ' hast du aufgeschrieben:\n„' + clip(n.text) + '“', buttons: [
+  const [m, late] = monthsAgo(n) || [0, 0], y = m / 12, w = Math.round((Date.now() - n.ts) / 7 / DAY);
+  const ago = !m ? ['drei', 'vier', 'fünf', 'sechs'][Math.min(3, Math.max(0, w - 3))] + ' Wochen' : m === 1 ? 'einem Monat' : m === 12 ? 'einem Jahr' : Number.isInteger(y) ? zahl(y) + ' Jahren' : zahl(m) + ' Monaten';
+  S.memAt = Date.now(); S.memShown[n.id] = Date.now();
+  const when = (m && !late ? 'Heute vor ' : 'Vor ') + ago;
+  return { text: n.q ? when + ' habe ich dich gefragt: ' + clip(n.q, 160) + '\nDu hast geschrieben: „' + clip(n.text) + '“' : when + ' hast du aufgeschrieben:\n„' + clip(n.text) + '“', mem: true, buttons: [
     { label: 'Anschauen', primary: true, fn: () => { dismiss(); showNote(n.id); } }, { label: 'Danke', fn: dismiss },
     { label: 'Nicht mehr zeigen', fn: () => { n.quiet = true; save(); say({ text: 'Mach ich. Der Gedanke bleibt bei dir, ich spreche ihn nicht mehr an.', auto: 10000 }); } }] };
 }
 function backupCard() {
   S.backupAsked = Date.now();
-  return { text: 'Magst du eine Sicherung speichern? Dann geht von deinen Gedanken nichts verloren.', buttons: [{ label: 'Sicherung speichern', primary: true, fn: () => { dismiss(); doBackup(); } }, { label: 'Später', fn: dismiss }] };
+  return { text: 'Ich passe auf deine Gedanken auf. Aber falls das Gerät mal baden geht, hätte ich gern eine Kopie. Machst du mir eine?', long: true, buttons: [{ label: 'Sicherung speichern', primary: true, fn: () => { dismiss(); doBackup(); } }, { label: 'Später', fn: dismiss }] };
 }
-function nextQuestion() {
+function nextQuestion(called) {
   const now = Date.now(), d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
-  const open = QS.filter(q => !S.answers[q.id] && !(S.skipped[q.id] && now - S.skipped[q.id] < 14 * DAY) && (q.id !== 'xmas' || md >= 1115 || md <= 106));
+  const open = QS.filter(q => !S.answers[q.id] && (called || (!q.deep && now - (S.seenQ[q.id] || 0) > FRESH)) && !(S.skipped[q.id] && now - S.skipped[q.id] < 30 * DAY) && (q.id !== 'xmas' || md >= 1115 || md <= 106));
   if (!open.length) return null;
-  const other = open.filter(q => q.cat !== S.lastCat), q = pick(other.length ? other : open);
-  S.lastCat = q.cat; return q;
+  const easy = called ? !S.lastQuick : Math.random() < 0.7;          // auf Antippen im Wechsel leicht und offen, von allein meist leicht
+  const kind = open.filter(q => !!q.quick === easy), pool = kind.length ? kind : open, other = pool.filter(q => q.quick || q.cat !== S.lastCat), q = pick(other.length ? other : pool);
+  if (!q.quick) S.lastCat = q.cat; S.lastQuick = !!q.quick; return q;
 }
 function askNow() {
   if (cur && cur.kind === 'q' && cur.value) { cur.small = false; cur.called = true; painted = null; render(); return; }
-  const q = nextQuestion(); save();
+  const q = nextQuestion(true); if (q) S.seenQ[q.id] = Date.now(); save();
   if (q) { say(questionCard(q, true)); return; }
   const rest = QS.some(x => !S.answers[x.id]);
-  say({ text: rest ? 'Gerade habe ich keine neue Frage. Die übrigen findest du bei „Lieblingssachen“ unter „Noch offene Fragen“.' : 'Ich habe dich schon alles gefragt! Unter „Lieblingssachen“ kannst du mir noch etwas Eigenes erzählen.', called: true, buttons: [{ label: 'Lieblingssachen', fn: () => { dismiss(); go('likes'); } }, { label: 'Okay', fn: dismiss }] });
+  say({ text: rest ? 'Gerade habe ich keine neue Frage. Was du übersprungen hast, liegt bei „Lieblingssachen“ unter „Noch offene Fragen“.' : 'Ich habe dich alles gefragt. Du hast gewonnen. Unter „Lieblingssachen“ kannst du mir noch etwas Eigenes erzählen.', called: true, buttons: [{ label: 'Lieblingssachen', fn: () => { dismiss(); go('likes'); } }, { label: 'Okay', fn: dismiss }] });
 }
 function popNow(called) {
-  const n = facts().length, r = Math.random(), mem = anniversary();
-  const due = S.notes.length >= 3 && Date.now() - S.lastBackup > 30 * DAY && Date.now() - S.backupAsked > 14 * DAY;
-  let c = null;
-  if (mem && r < 0.4) c = memoryCard(mem);
-  else if (due && r > 0.85) c = backupCard();
-  else if (n && Math.random() < 0.7) c = factCard(called);
-  if (!c) { const q = Math.random() < 0.6 ? nextQuestion() : null; c = q ? questionCard(q, called) : lineCard(called); }
+  const n = facts().length, r = Math.random(), mem = anniversary(called), post = letter();
+  const day = new Date().toDateString(); if (S.asked[0] !== day) S.asked = [day, 0];
+  /* Diego sammelt, er sendet nicht: Nach jeder Erzählung kommt eine Einladung, nach einer Einladung meist eine Erzählung. Macht rund 60 zu 40. */
+  const ask = () => { if (!called && (S.asked[1] >= 3 || S.lastWasQ)) return null; const q = nextQuestion(called); if (!q) return null; if (!called) { S.asked[1]++; S.seenQ[q.id] = Date.now(); } return questionCard(q, called); };
+  const invite = () => Math.random() < 0.55 ? ask() || nudgeCard(called) : nudgeCard(called) || ask();
+  const tell = () => (mem && (!called || r < 0.6) ? memoryCard(mem) : null) || sagaCard(called) || (called ? null : wordCard()) || rareCard(called) || (n && Math.random() < 0.5 ? factCard(called) : null) || lineCard(called) || factCard(called);
+  const first = () => {                                // hat Vorrang, wenn er von allein kommt
+    if (called) return null;
+    if (S.soft && Date.now() > S.soft) { const near = Date.now() - S.soft < 1.5 * DAY; S.soft = 0; if (near) return { text: pick(SOFT), buttons: [{ label: '💜', fn: dismiss }] }; }
+    if (!S.met) { S.met = true; if (!S.answers.look) { S.seenQ.look = Date.now(); S.asked[1]++; return questionCard(QID.look, false); } }
+    if (!post && !mem && (S.letterAt || Date.now() - S.born > 8 * DAY || Math.random() < 0.3)) { const l = askLetter(false); if (l) return l; }
+    return post ? letterCard(post) : mem && !S.told1 ? memoryCard(mem) : null;
+  };
+  const c = first() || (S.told1 || Math.random() < 0.35 ? invite() || (S.told1 && !called ? null : tell()) : tell() || invite());   // keine frische Einladung nach einer Erzählung: lieber still
+  if (!c) { save(); return; }                            // nichts Frisches: lieber still
+  S.told1 = !(c.kind === 'q' || c.nudge); if (!called) { S.lastWasQ = c.kind === 'q'; S.pops[1]++; }
   c.called = called; if (!called) c.small = view === 'notes';     // bei den Gedanken schaut erst nur der kleine Geist herein
   save(); diego().smile(); diego().glance(); setCur(c);
 }
 
-/* ===== Zeitplan ===== (Minuten; der Abstand gilt auch über Neustarts hinweg) */
-const FREQ = { selten: { first: [8, 15], gap: [25, 45] }, normal: { first: [2, 4], gap: [8, 16] }, oft: { first: [1.5, 3], gap: [3, 6] } };
-let popTimer = 0, lastWrite = 0;
-function schedule(first) {
-  clearTimeout(popTimer);
-  if (S.freq === 'nie') return;
-  const f = FREQ[S.freq] || FREQ.normal, [a, b] = first ? f.first : f.gap;
-  let ms = (a + Math.random() * (b - a)) * MIN;
-  if (first) ms = Math.max(ms, S.lastPop + f.gap[0] * MIN - Date.now());
-  popTimer = setTimeout(tryPop, Math.min(ms, 60 * MIN));
+/* ===== Zeitplan =====
+   Wann Diego kommt, kann keiner vorhersagen, aber es gilt immer: höchstens einmal pro Stunde und nur, wenn sie gerade wirklich da ist.
+   gap: zufällige Pause in Minuten nach einem Auftritt. Danach zählt eine zufällige Zeit (S.wait), die nur läuft, solange sie das Gerät benutzt.
+   „normal“ klingt ab: Tag 1 bis 3 öfter, dann immer seltener, ab der fünften Woche alle zwei bis drei Tage. */
+const H = 60, PHASES = [[3, 3, [H, 2.5 * H]], [7, 2, [1.5 * H, 5 * H]], [14, 2, [3 * H, 9 * H]], [28, 1, [16 * H, 32 * H]], [Infinity, 1, [42 * H, 72 * H]]];
+const FREQ = { normal: 0, oft: 0, taeglich: 1, zwei: 2, selten: 3 };   // Zahl = alle so viele Kalendertage
+const TIMES = [['frueh', 'Morgens', 5, 11], ['tag', 'Tagsüber', 11, 17], ['abend', 'Abends', 17, 21], ['nacht', 'Vor dem Schlafen', 21, 27]];   // nichts gewählt = egal wann
+const rightTime = () => { const hr = new Date().getHours(); return !S.when.length || TIMES.some(([id, , a, b]) => S.when.includes(id) && (hr >= a && hr < b || hr + 24 < b)); };
+function pace() {                                      // [höchstens je Tag, Pause]
+  if (S.freq === 'oft') return [99, [H, 1.7 * H]];
+  if (FREQ[S.freq]) return [1, null];
+  const age = (Date.now() - (S.born || Date.now())) / DAY; return PHASES.find(x => age < x[0]).slice(1);
 }
+function nextTime(gap) {                               // ab wann er frühestens wieder darf
+  if (gap) return Date.now() + between(gap) * MIN;
+  const d = new Date(Date.now() - 4 * H * MIN), slot = pick(TIMES.filter(t => S.when.includes(t[0])));   // die Nacht bis 4 Uhr zählt zum Vortag
+  d.setDate(d.getDate() + FREQ[S.freq]); d.setHours(0, 0, 0, 0); return +d + (slot ? slot[2] + Math.random() * 2 : 5 + Math.random() * 13) * H * MIN;
+}
+const between = ([a, b]) => a + Math.random() * (b - a);
+let tickTimer = 0, lastTick = 0, lastWrite = 0, lastTouch = 0;
+['pointerdown', 'pointermove', 'touchmove', 'keydown', 'wheel'].forEach(t => addEventListener(t, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
+let sitting = 0, skip = false;                         // eine Sitzung = Zeit am Gerät ohne längere Pause; manche lässt er ganz aus
+const here = () => !document.hidden && Date.now() - lastTouch < 1.5 * MIN;
+function schedule() { clearTimeout(tickTimer); lastTick = Date.now(); tickTimer = setTimeout(tick, 15000); }
 function busy() {
   const ae = document.activeElement;
-  return document.hidden || locked || stale || dlg.open || $('#intro').classList.contains('on') || (cur && !(cur.small && !cur.value)) || parked
+  return !here() || locked || stale || dlg.open || $('#intro').classList.contains('on') || (cur && !(cur.small && !cur.value)) || parked
     || (ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName)) || $('#nt').value.trim() || raining()
     || Date.now() - lastWrite < 5 * MIN || Date.now() - shownAt < MIN;
 }
-function tryPop() {
-  if (busy()) { popTimer = setTimeout(tryPop, 45000); return; }
-  S.lastPop = Date.now(); popNow(false); schedule();
+function tick() {
+  const now = Date.now(), dt = Math.min(now - lastTick, 30000); schedule();
+  if (locked || stale || S.freq === 'nie' || !here() || !rightTime()) return;
+  if (now - sitting > 10 * MIN) skip = S.freq === 'normal' && Date.now() - S.born > 7 * DAY && Math.random() < 0.4; sitting = now;
+  if (skip || now < S.nextAt || now - S.lastPop < H * MIN) return;
+  if (S.wait == null) S.wait = between(S.met ? [1, 15] : [2, 6]) * MIN;
+  S.wait -= dt;                                        // zählt erst nach der Pause und nur, solange sie da ist
+  if (S.wait > 0 || busy()) return;
+  const day = new Date().toDateString(), [max, gap] = pace(); if (S.pops[0] !== day) S.pops = [day, 0];
+  if (S.pops[1] >= max) return;                        // genug für heute
+  const words = JSON.stringify(ROTATION.reduce((o, k) => (o[k] = S[k], o), {}));
+  S.lastPop = now; S.nextAt = nextTime(gap); S.wait = between([1, 15]) * MIN;
+  popNow(false); if (cur && !cur.called) Object.assign(cur, { words, at: now, began: cur.small });
+}
+/* Eine Nachricht ohne sie ist ohne Nutzen: Hat sie eine nicht gesehen, gilt der Text als nicht erzählt und kommt später wieder */
+const ROTATION = ['told', 'snow', 'snowN', 'snowTold', 'story', 'storyTold', 'seenQ', 'asked', 'told1', 'lastWasQ', 'lastQuick', 'memShown', 'memAt', 'soft', 'met', 'sagaI', 'sagaAt', 'slang', 'slangTold', 'words', 'wordAt', 'letterAt'];
+function unseen(c) {
+  if (!c || !c.words) return; const away = lastTouch <= c.at, closed = c.began && c.small;   // nicht da gewesen, oder der kleine Geist wurde nie geöffnet
+  if (!away && !closed) return;
+  Object.assign(S, JSON.parse(c.words)); if (away) { S.lastPop = 0; S.nextAt = 0; S.pops[1] = Math.max(0, S.pops[1] - 1); }
+  c.words = null; save();
 }
 
 /* ===== Navigation ===== */
@@ -810,13 +1350,13 @@ $('#btnWrite').addEventListener('click', () => { go('notes'); $('#nt').focus(); 
 $('#btnAsk').addEventListener('click', askNow);
 $('#ghost').addEventListener('click', () => {
   diego().glance(); diego().smile();
-  if (cur) { if (cur.small) { cur.small = false; painted = null; watch(); render(); } return; }
+  if (cur) { if (cur.small) { cur.small = false; painted = null; watch(); render(); return; } if (cur.kind === 'q' || cur.mem || cur.value) return; }   // sonst kommt der nächste Satz
   if (raining()) {                                     // Trost nur auf Antippen, nur mit ihren eigenen Worten
     const a = S.answers.comfort;
     say({ text: a ? 'Du hast mir mal erzählt, was dich tröstet: ' + stop(a.a) + '\nIch bleib einfach hier.' : 'Ich bin da. Wir müssen nichts tun.', called: true }); return;
   }
-  const c = Math.random() < 0.7 ? factCard(true) : null; save();
-  say(c || (Math.random() < 0.5 ? lineCard(true) : { text: pick(IDLE), auto: 12000 }));
+  const c = sagaCard(true) || rareCard(true) || (Math.random() < 0.6 ? factCard(true) : null) || lineCard(true); save();
+  say(c);
 });
 
 /* ===== Notizen ===== */
@@ -829,7 +1369,10 @@ function moodRow(get, set) {
 }
 const nt = $('#nt'), moodsEl = moodRow(() => mood, m => { mood = m; keepDraft(); });
 $('#moods').replaceWith(moodsEl);
-const putDraft = () => { S.draft = nt.value.trim() || mood ? { text: nt.value, mood } : null; };
+let prompt = '';
+function setPrompt(q) { prompt = q || ''; $('#nq').hidden = !prompt; $('#nqt').textContent = prompt; putDraft(); }
+$('#nqx').addEventListener('click', () => { setPrompt(''); save(); nt.focus(); });
+const putDraft = () => { S.draft = nt.value.trim() || mood ? { text: nt.value, mood, q: prompt } : null; };
 const keepDraft = later(() => { putDraft(); save(); }, 500);
 nt.addEventListener('input', () => { lastWrite = Date.now(); keepDraft(); });
 nt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addNote(); } });
@@ -838,19 +1381,20 @@ let adding = false;
 async function addNote() {
   const raw = nt.value, t = raw.trim(); if (!t) { nt.focus(); return; }
   if (adding) return; adding = true; keepDraft.cancel();
-  const n = { id: newId(), ts: Date.now(), text: t, mood }, calm = S.calmUntil;
+  const n = { id: newId(), ts: Date.now(), text: t, mood, ...(prompt ? { q: prompt } : {}) }, calm = S.calmUntil;
   S.notes.unshift(n); S.draft = null; lastWrite = Date.now(); if (mood === RAIN) calmDown();
   const ok = await save(); adding = false;
   if (locked) return;
-  if (!ok) { S.notes = S.notes.filter(x => x !== n); S.calmUntil = calm; putDraft(); return; }   // Text bleibt im Feld stehen
+  if (!ok) { S.notes = S.notes.filter(x => x !== n); S.calmUntil = calm; S.soft = 0; putDraft(); return; }   // Text bleibt im Feld stehen
   if (nt.value === raw) nt.value = ''; else keepDraft();
-  mood = ''; moodsEl.sync(); $('#nsearch').value = ''; renderNotes(); diego().smile();
-  say({ text: n.mood === RAIN ? 'Gut aufgehoben bei mir.' : pick(['Aufgeschrieben. Ich pass darauf auf. 💜', 'Gut aufgehoben bei mir.', 'Hab ich.']), auto: 8000 });
+  mood = ''; moodsEl.sync(); if (n.q === prompt) setPrompt(''); $('#nsearch').value = ''; renderNotes(); diego().smile();
+  const hr = new Date().getHours(), due = ['', '💭', '☀️'].includes(n.mood) && !isLetter(n) && !raining() && hr >= 7 && hr < 20 && S.notes.length >= 3 && Date.now() - S.lastBackup > 30 * DAY && Date.now() - S.backupAsked > 14 * DAY;
+  say({ text: isLetter(n) ? 'Angenommen. Zustellung in etwa einer Woche. Ich lese nie fremde Post. Fast nie.' : pick(KEPT[n.mood] || KEPT['']), auto: 9000, next: due ? backupCard : null });      // erst seine Antwort, dann vielleicht die Bitte um eine Kopie: nie abends, nie nach etwas Besonderem
 }
 $('#nsearch').addEventListener('input', renderNotes);
 function renderNotes() {
   const words = $('#nsearch').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const hit = n => { const t = (n.text + ' ' + fmtDate(n.ts) + ' ' + moodName(n.mood)).toLowerCase(); return words.every(w => t.includes(w)); };
+  const hit = n => { const t = (n.text + ' ' + (n.q || '') + ' ' + fmtDate(n.ts) + ' ' + moodName(n.mood)).toLowerCase(); return words.every(w => t.includes(w)); };
   const list = words.length ? S.notes.filter(hit) : S.notes;
   const el = $('#nlist'), out = []; let month = '';
   $('#ncount').textContent = words.length ? (list.length === 1 ? '1 Gedanke gefunden' : list.length + ' Gedanken gefunden') : '';
@@ -859,6 +1403,7 @@ function renderNotes() {
     const m = fmtMonth(n.ts); if (m !== month) { month = m; out.push(h('h3', {}, m)); }
     out.push(h('article', { class: 'card', id: 'n-' + n.id, tabindex: '-1' },
       h('div', { class: 'meta' }, h('span', {}, fmtDate(n.ts) + ' · ' + fmtTime(n.ts)), n.mood ? h('span', { role: 'img', 'aria-label': moodName(n.mood) }, n.mood) : null),
+      n.q ? h('div', { class: 'nq' }, n.q) : null,
       h('div', { class: 'body' }, n.text),
       h('div', { class: 'acts' },
         h('button', { onclick: () => editNote(n) }, 'Bearbeiten'),
@@ -913,49 +1458,59 @@ function qaCard(q, a, onEdit, onDel) {
     h('div', { class: 'acts' }, h('button', { onclick: onEdit }, 'Ändern'), h('button', { onclick: () => { if (confirm('Diese Antwort entfernen?')) { onDel(); save(); renderLikes(); } } }, 'Entfernen')));
 }
 function renderLikes() {
-  const ans = QS.filter(q => S.answers[q.id]), total = ans.length + S.own.length, out = [];
-  $('#lcount').textContent = total ? 'So viel weiß Diego schon über dich: ' + total + (total === 1 ? ' Sache.' : ' Sachen.') : 'Noch nichts hier. Diego fragt dich nach und nach, ganz ohne Eile.';
+  const ans = ALLQ.filter(q => S.answers[q.id]), total = ans.length + S.own.length, out = [];
+  $('#lcount').textContent = total ? 'Diegos Akte über dich: ' + total + (total === 1 ? ' Eintrag.' : ' Einträge.') : 'Diegos Akte über dich ist noch leer. Das ändert er nach und nach.';
   if (S.own.length) out.push(h('h3', {}, 'Von dir erzählt'), ...S.own.map(o => qaCard(o.t, o.a, () => editOwn(o), () => { S.own = S.own.filter(x => x !== o); })));
-  for (const c of [...new Set(QS.map(q => q.cat))]) {
+  for (const c of [...new Set(ALLQ.map(q => q.cat))]) {
     const items = ans.filter(q => q.cat === c); if (!items.length) continue;
-    out.push(h('h3', {}, c), ...items.map(q => qaCard(q.q, S.answers[q.id].a, () => editAnswer(q), () => { delete S.answers[q.id]; })));
+    out.push(h('h3', {}, c), ...items.map(q => qaCard(q.q, S.answers[q.id].a + (S.answers[q.id].b ? '\n' + q.more + ' ' + S.answers[q.id].b : ''), () => editAnswer(q), () => { delete S.answers[q.id]; })));
   }
   $('#llist').replaceChildren(...out);
-  const rest = QS.filter(q => !S.answers[q.id]);
+  const rest = QS.filter(q => !S.answers[q.id] && (S.seenQ[q.id] || S.skipped[q.id]));       // nur, was er schon gefragt hat, sonst sind die Überraschungen weg
   $('#lopen').textContent = 'Noch offene Fragen (' + rest.length + ')'; $('#lopen').parentNode.hidden = !rest.length;
   $('#lrest').replaceChildren(...rest.map(q => h('div', { class: 'card qa' }, h('div', { class: 'q' }, q.cat), h('div', {}, q.q), h('div', { class: 'acts' }, h('button', { onclick: () => editAnswer(q) }, 'Beantworten')))));
 }
 const field = (label, ph, val = '', type = 'text', ac = 'off') => { const i = h('input', { type, maxlength: type === 'text' ? 200 : null, placeholder: ph, autocomplete: ac, 'aria-label': label }); i.value = val; return i; };
 function editAnswer(q) {
-  const inp = field('Antwort', q.ph || 'Deine Antwort …', S.answers[q.id] ? S.answers[q.id].a : '');
-  openDlg(q.q, inp, async () => {
-    const v = inp.value.trim(); if (!v) return dlgErr('Hier fehlt noch deine Antwort.');
-    const old = S.answers[q.id]; S.answers[q.id] = { a: v, ts: Date.now() }; delete S.skipped[q.id];
+  const old = S.answers[q.id], box = (l, v) => { const t = h('textarea', { rows: 2, maxlength: 500, 'aria-label': l, placeholder: 'Ein Satz reicht. Mehr ist erlaubt.' }); t.value = v || ''; return t; };
+  const inp = q.quick ? h('select', { 'aria-label': 'Antwort' }, ...q.opts.map(o => h('option', { value: o[0] }, o[0]))) : box('Antwort', old && old.a), more = q.more ? box(q.more, old && old.b) : null;
+  if (q.quick && old) inp.value = old.a;
+  openDlg(q.q, h('div', { class: 'stack' }, inp, more ? h('p', { class: 'hint' }, q.more + ' (wenn du magst)') : null, more), async () => {
+    const v = inp.value.trim(), b = more ? more.value.trim() : ''; if (!v) return dlgErr('Hier fehlt noch deine Antwort.');
+    S.answers[q.id] = { a: v, ts: Date.now(), ...(b ? { b } : {}) }; delete S.skipped[q.id];
     if (!await save()) { if (locked) return; if (old) S.answers[q.id] = old; else delete S.answers[q.id]; return dlgErr('Konnte nicht gespeichert werden.'); }
-    if (!locked) renderLikes();
+    if (!locked && view === 'likes') renderLikes();
   });
   inp.focus();
 }
-function editOwn(o) {
-  const a = field('Was?', 'Was? z. B. Lieblingsstadt', o ? o.t : ''), b = field('Und zwar', 'Und zwar …', o ? o.a : '');
-  openDlg(o ? 'Ändern' : 'Erzähl Diego etwas', h('div', { class: 'stack' }, a, b), async () => {
-    const t = a.value.trim(), v = b.value.trim(); if (!t || !v) return dlgErr('Bitte beide Felder ausfüllen.');
-    const before = S.own; S.own = o ? S.own.map(x => x === o ? { ...o, t, a: v, ts: Date.now() } : x) : [{ id: 'own-' + newId(), t, a: v, ts: Date.now() }, ...S.own];
+function editOwn(o) {                                  // ein Feld; alte Einträge mit eigener Überschrift behalten sie
+  const b = h('textarea', { rows: 3, maxlength: 500, 'aria-label': 'Was sollte Diego über dich wissen?', placeholder: 'Etwas, das er nie erraten würde.' }); b.value = o ? o.a : '';
+  openDlg(o && o.t !== TOLD ? o.t : 'Was sollte Diego über dich wissen?', h('div', { class: 'stack' }, b), async () => {
+    const v = b.value.trim(); if (!v) return dlgErr('Hier fehlt noch etwas.');
+    const before = S.own; S.own = o ? S.own.map(x => x === o ? { ...o, a: v, ts: Date.now() } : x) : [{ id: 'own-' + newId(), t: TOLD, a: v, ts: Date.now() }, ...S.own];
     if (!await save()) { if (locked) return; S.own = before; return dlgErr('Konnte nicht gespeichert werden.'); }
     if (!locked) renderLikes();
   });
-  a.focus();
+  b.focus();
 }
 $('#lask').addEventListener('click', () => { go('home'); askNow(); });
 $('#lown').addEventListener('click', () => editOwn());
 
 /* ===== Einstellungen ===== */
 function renderSettings() {
-  $('#sname').value = S.name; $('#sfreq').value = S.freq; renderLock();
+  $('#sname').value = S.name; $('#sfreq').value = S.freq; renderWhen(); renderLock();
+  $('#wblock').hidden = !S.wishSent && Date.now() >= WISH_UNTIL; $('#supd').hidden = !newVersion;
   $('#slast').textContent = (S.lastBackup ? 'Letzte Sicherung: ' + fmtDate(S.lastBackup) : 'Noch keine Sicherung gespeichert.') + (storeOK && !blocked ? '' : ' Achtung: Ich kann hier gerade nichts dauerhaft speichern.');
 }
 $('#sname').addEventListener('change', e => { S.name = e.target.value.trim() || CONFIG.name; e.target.value = S.name; save(); });
-$('#sfreq').addEventListener('change', e => { S.freq = e.target.value; save(); schedule(); });
+$('#sfreq').addEventListener('change', e => { S.freq = e.target.value; S.nextAt = 0; S.wait = null; save(); schedule(); renderWhen(); });
+function renderWhen() {
+  $('#swhen').hidden = S.freq === 'nie';
+  $('#swhenb').replaceChildren(...TIMES.map(([id, name]) => h('button', { class: 'chip time' + (S.when.includes(id) ? ' on' : ''), 'aria-pressed': String(S.when.includes(id)), onclick: () => {
+    S.when = S.when.includes(id) ? S.when.filter(x => x !== id) : [...S.when, id]; S.wait = null; save(); renderWhen(); const b = $$('#swhenb button')[TIMES.findIndex(t => t[0] === id)]; if (b) b.focus();
+  } }, name)));
+  $('#swhent').textContent = S.when.length ? 'Diego kommt nur zu diesen Zeiten, und nur, wenn du gerade da bist.' : 'Nichts gewählt: Er kommt irgendwann, wenn du gerade da bist.';
+}
 $('#stest').addEventListener('click', () => { go('home'); if (cur && cur.value) { cur.small = false; painted = null; render(); } else popNow(true); });
 
 /* ===== Sperre ===== */
@@ -995,13 +1550,13 @@ $('#lockoff').addEventListener('click', () => {
 $('#locknow').addEventListener('click', lockNow);
 function flush() {                                     // alles Angefangene in S legen und speichern
   if (locked || stale || !booted) return; [keepDraft, keepAsk].forEach(f => f.cancel()); putDraft(); if (editNow) editNow();
-  const c = cur && cur.value ? cur : parked; S.ask = c && c.kind === 'q' && c.value ? { id: c.id, v: c.value } : null; return save();
+  const c = cur && cur.value ? cur : parked; S.ask = c && c.kind === 'q' && c.value ? { id: c.id, v: c.value, more: c.more } : null; return save();
 }
 function lockNow() {                                   // erst sichern, dann Speicher und Seite leeren
   if (!lockKey) return;
-  flush(); locked = true; lockKey = lockSalt = null; editNow = null;
+  unseen(cur); flush(); locked = true; lockKey = lockSalt = null; editNow = null;
   if (dlg.open) dlg.close();
-  S = defaults(); cur = parked = painted = idleCur = null; clearTimeout(curTimer); nt.value = ''; mood = ''; moodsEl.sync(); $('#nsearch').value = ''; $('#sname').value = ''; $('#sr').textContent = '';
+  S = defaults(); cur = parked = painted = idleCur = null; clearTimeout(curTimer); nt.value = ''; mood = ''; moodsEl.sync(); prompt = ''; $('#nq').hidden = true; $('#nqt').textContent = ''; $('#nsearch').value = ''; $('#sname').value = ''; $('#sr').textContent = '';
   ['#nlist', '#llist', '#lrest', '#bubble'].forEach(s => $(s).replaceChildren()); bubble.hidden = true; popSlot.classList.remove('on');
   showLock();
 }
@@ -1021,6 +1576,26 @@ async function wipeAll() {                             // danach wie beim allere
   locked = true; await saveChain; try { Object.keys(localStorage).filter(k => k.startsWith(KEY)).forEach(k => localStorage.removeItem(k)); } catch (e) {} location.reload();
 }
 
+/* ===== Wunsch an Rob ===== Nur der getippte Wunsch verlässt das Gerät, über das Teilen-Menü.
+   Bis 1.2.2027 nie benutzt: Der Knopf verschwindet von selbst. */
+const WISH_UNTIL = +new Date(2027, 1, 1);
+const keepWish = later(() => save(), 400);
+$('#swish').addEventListener('click', () => {
+  const ta = h('textarea', { 'aria-label': 'Dein Wunsch', maxlength: 2000, placeholder: 'Was soll ich können, was stört dich, was ist kaputt?' }); ta.value = S.wishText;
+  ta.addEventListener('input', () => { S.wishText = ta.value; keepWish(); });
+  openDlg('Wunsch an Rob', h('div', { class: 'stack' }, ta, h('p', { class: 'hint' }, 'Es öffnet sich gleich „Teilen“. Wähle dort Rob aus. Nur dieser Text wird verschickt, deine Gedanken bleiben hier.')), async () => {
+    const t = ta.value.trim(); if (!t) return dlgErr('Schreib zuerst deinen Wunsch auf.');
+    const msg = 'Wunsch für Diego:\n' + t; let copied = false;
+    try {
+      if (navigator.share) await navigator.share({ text: msg }); else { await navigator.clipboard.writeText(msg); copied = true; }
+    } catch (e) { return locked ? false : dlgErr(e.name === 'AbortError' ? 'Noch nicht abgeschickt. Dein Text bleibt hier stehen.' : 'Das hat nicht geklappt. Kopiere den Text und schick ihn Rob.'); }
+    if (locked) return;
+    keepWish.cancel(); S.wishSent = Date.now(); S.wishText = ''; save(); renderSettings();
+    say({ text: copied ? 'Ich habe deinen Wunsch kopiert. Füge ihn in eine Nachricht an Rob ein.' : 'Danke! Sobald Rob deinen Wunsch hat, kümmert er sich darum. 💜', called: true, buttons: [{ label: 'Okay', fn: dismiss }] });
+  }, 'Weiter zu „Teilen“');
+  ta.focus();
+});
+
 /* ===== Sicherung ===== */
 async function give(name, text, type) {                // iPad: Teilen-Menü; sonst Download. false = abgebrochen
   if (navigator.maxTouchPoints > 1 && navigator.canShare) for (const t of [type, 'text/plain']) {
@@ -1036,7 +1611,7 @@ async function doBackup() {
   S.lastBackup = now; save(); if (view === 'set') renderSettings();
 }
 $('#sbackup').addEventListener('click', doBackup);
-$('#stext').addEventListener('click', () => give('Meine-Gedanken.txt', S.notes.slice().reverse().map(n => fmtDate(n.ts) + ' ' + fmtTime(n.ts) + (n.mood ? ' ' + n.mood : '') + '\n' + n.text).join('\n\n----\n\n') || 'Noch keine Gedanken.', 'text/plain'));
+$('#stext').addEventListener('click', () => give('Meine-Gedanken.txt', S.notes.slice().reverse().map(n => fmtDate(n.ts) + ' ' + fmtTime(n.ts) + (n.mood ? ' ' + n.mood : '') + '\n' + (n.q ? n.q + '\n' : '') + n.text).join('\n\n----\n\n') || 'Noch keine Gedanken.', 'text/plain'));
 $('#srestore').addEventListener('click', () => $('#sfile').click());
 $('#sfile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1048,7 +1623,7 @@ $('#sfile').addEventListener('change', async e => {
   S.notes = [...S.notes, ...add].sort((a, b) => b.ts - a.ts);
   for (const id in (d.answers || {})) if (QID[id] && d.answers[id] && typeof d.answers[id].a === 'string' && (!S.answers[id] || d.answers[id].ts > S.answers[id].ts)) S.answers[id] = d.answers[id];
   const own = new Set(S.own.map(o => o.id)); S.own = [...S.own, ...(d.own || []).filter(o => o && o.t && o.a && !own.has(o.id))];
-  if (fresh) { S.name = d.name || S.name; S.freq = d.freq in FREQ || d.freq === 'nie' ? d.freq : S.freq; }
+  if (fresh) { S.name = d.name || S.name; S.freq = d.freq in FREQ || d.freq === 'nie' ? d.freq : S.freq; if (Array.isArray(d.when)) S.when = d.when; S.born = d.born || S.born; }
   S.lastBackup = Math.max(S.lastBackup, d.lastBackup || 0);
   if (!await save()) { if (!locked) S = Object.assign(defaults(), JSON.parse(before)); return; }
   if (locked) return; schedule(); renderSettings();
@@ -1056,28 +1631,46 @@ $('#sfile').addEventListener('change', async e => {
 });
 
 /* ===== Start ===== */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Neue Version: beim Öffnen und Zurückkommen nachsehen, nie mitten im Schreiben neu laden */
+let swReg = null, lastLook = Date.now(), updTimer = 0;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const had = !!navigator.serviceWorker.controller;    // beim allerersten Start ist nichts „neu“
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !newVersion) { newVersion = true; offerUpdate(); } });
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+}
+function offerUpdate() {
+  clearTimeout(updTimer); if (stale) return;
+  if (locked) { if (!$('#lockpin').value && !$('#lockgo').disabled) location.reload(); else updTimer = setTimeout(offerUpdate, 5000); return; }
+  if (view === 'set') renderSettings();
+  const ae = document.activeElement;
+  if (document.hidden || dlg.open || cur || parked || $('#intro').classList.contains('on') || (ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName))) { updTimer = setTimeout(offerUpdate, 10000); return; }
+  say({ text: 'Ich habe etwas Neues gelernt. Magst du es sehen?' + (lockKey ? '\nDanach brauche ich einmal deinen PIN.' : ''), called: true, buttons: [{ label: 'Zeig mal', fn: doUpdate }, { label: 'Später', fn: dismiss }] });
+}
+async function doUpdate() { await flush(); location.reload(); }
+$('#supd').addEventListener('click', doUpdate);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); flush(); return; }
   shownAt = Date.now();
+  if (swReg && Date.now() - lastLook > 10 * MIN) { lastLook = Date.now(); swReg.update().catch(() => {}); }
   if (lockKey && hiddenAt && Date.now() - hiddenAt > MIN) { lockNow(); return; }
   if (!locked && booted && !cur && view === 'home') { idleCur = newIdle(); painted = null; render(); }
 });
 addEventListener('pagehide', () => { flush(); });
 $('#introB').addEventListener('click', () => {
-  S.intro = true; save(); modal($('#intro'), false);
-  idleCur = { idle: true, text: 'Hallo ' + S.name + '! Ich bin Diego. Schön, dass ich bei dir wohnen darf.\nSchreib auf, was dir durch den Kopf geht. Und wenn du magst, frage ich dich ab und zu etwas.' };
+  S.intro = true; S.born = Date.now(); S.news = NEWS; save(); modal($('#intro'), false);
+  idleCur = { idle: true, text: 'Hallo ' + S.name + '. Ich bin Diego. Ich gucke immer so, das ist dein Werk.\nSchreib auf, was dir durch den Kopf geht. Ab und zu frage ich dich etwas. „Kein Kommentar“ ist auch eine Antwort.' };
   painted = null; render(); diego().glance(); diego().smile();
   if (cryptoOK && !lockKey) setTimeout(() => { if (!locked && !stale) askPin('Soll Diego deine Gedanken schützen?', 'Wenn du magst, lege jetzt einen eigenen PIN fest. Dann sind deine Gedanken verschlüsselt und nur du kommst hinein. Du kannst das auch später in den Einstellungen tun.', 'PIN festlegen', 'Später'); }, 400);
 });
 function boot() {                                      // beim Start und nach jedem Entsperren
-  booted = true; shownAt = Date.now();
-  if (S.draft) { nt.value = S.draft.text; mood = S.draft.mood || ''; moodsEl.sync(); }
-  if (S.ask && QID[S.ask.id]) cur = questionCard(QID[S.ask.id], true, S.ask.v);
+  booted = true; shownAt = lastTouch = Date.now(); if (!S.born && S.intro) S.born = Date.now();
+  if (S.draft) { nt.value = S.draft.text; mood = S.draft.mood || ''; moodsEl.sync(); setPrompt(S.draft.q); }
+  if (S.ask && QID[S.ask.id]) cur = (S.ask.more && S.answers[S.ask.id] ? moreCard : questionCard)(QID[S.ask.id], true, S.ask.v);
   $$('.tip').forEach(e => { e.hidden = !(navigator.standalone === false && location.protocol.startsWith('http')); });   // nur im Safari-Tab auf iPad/iPhone
   if (!S.intro) { $('#introT').textContent = CONFIG.widmung; modal($('#intro'), true, $('#introB')); }
-  go(view); schedule(true);
+  go(view); schedule();
   if (broken) { broken = false; say({ text: 'Etwas an meinen gespeicherten Daten ist beschädigt. ' + (blocked ? 'Ich schreibe vorerst nichts Neues, damit nichts überschrieben wird. Bitte frag Rob.' : 'Ich habe die alte Fassung aufgehoben. Hast du eine Sicherung, dann lade sie in den Einstellungen.'), called: true }); }
+  else if (S.intro && NEWS && S.news !== NEWS) { S.news = NEWS; save(); say({ text: NEWS, called: true, buttons: heart() }); }
   const e = S.edit && S.notes.find(n => n.id === S.edit.id);
   if (e && (e.text !== S.edit.text || e.mood !== S.edit.mood)) { go('notes'); editNote(e, S.edit); }
 }
