@@ -12,98 +12,124 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Diego</title>
 <style>
-:root{--bg:#0a0514;--p:#8d60f0;--pd:#6b3fc9;--tx:#e9ddff;--mut:#b9a6e6;--card:rgba(255,255,255,.07);--bub:#f3ebff;--ink:#2a0a5c;--line:rgba(255,255,255,.14)}
+:root{--bg:#0a0514;--p:#8d60f0;--pd:#6b3fc9;--tx:#e9ddff;--mut:#b9a6e6;--card:rgba(255,255,255,.07);--bub:#f3ebff;--ink:#2a0a5c;--line:rgba(255,255,255,.14);--edge:#7d6aa8}
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{font-size:106.25%}
+@media (pointer:coarse){@supports (font:-apple-system-body){html{font:-apple-system-body}}}
 html,body{height:100%}
-body{background:radial-gradient(ellipse at 50% 30%,#1a0d33,var(--bg) 70%) fixed;color:var(--tx);font-family:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%;overflow:hidden}
-#app{height:100%;display:flex;flex-direction:column;max-width:920px;margin:0 auto;position:relative}
+body{background:radial-gradient(ellipse at 50% 30%,#1a0d33,var(--bg) 70%) fixed;color:var(--tx);font-family:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:1rem;line-height:1.45;-webkit-text-size-adjust:100%;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;max-width:920px;margin:0 auto;position:relative;padding-top:env(safe-area-inset-top)}
 .view{display:none;flex:1;min-height:0;overflow:auto;padding:18px 18px 28px;-webkit-overflow-scrolling:touch}
 .view.active{display:block}
-#v-home.active{display:flex;flex-direction:column;align-items:center;overflow:hidden}
-h2{font-size:22px;margin:4px 0 12px}
-h3{font-size:15px;color:var(--mut);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
-p.hint{color:var(--mut);font-size:14px;margin:6px 0}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}
+.guest .view.active{padding-bottom:190px}
+#v-home.active{display:flex;flex-direction:column;align-items:center;overflow:hidden auto}
+h2{font-size:1.3rem;margin:4px 0 12px}
+h3{font-size:.88rem;color:var(--mut);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+p.hint{color:var(--mut);font-size:.85rem;margin:6px 0}
+.tip{border:1px solid #ffd86b88;border-radius:14px;padding:10px 14px;font-size:.9rem;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffd86b;outline-offset:2px}
+.bubble :focus-visible,#intro :focus-visible,#lock :focus-visible,#stale :focus-visible{outline-color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Diego */
 .diegoBox{display:flex;flex-direction:column;align-items:center;width:100%}
-.ghost{width:min(40vh,76vw);aspect-ratio:1;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ghost svg{width:100%;height:100%;overflow:visible;display:block}
-.bubble{position:relative;z-index:2;background:var(--bub);color:var(--ink);padding:14px 18px;border-radius:22px;box-shadow:0 10px 40px #8d60f066;width:min(560px,94vw);margin-top:-3vh;font-size:17px}
-.bubble p.say{white-space:pre-wrap}
-.bubble input{width:100%;margin-top:10px;font:inherit;padding:10px 12px;border-radius:12px;border:2px solid #cdb8ff;background:#fff;color:var(--ink)}
+.ghost{display:block;padding:0;width:min(40vh,76vw);aspect-ratio:1;flex:none;border-radius:40%;-webkit-tap-highlight-color:transparent;position:relative}
+.ghost svg{width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
+.small .ghost::after{content:"…";position:absolute;left:-6px;top:0;background:var(--bub);color:var(--ink);border-radius:14px;padding:0 10px 5px;font-weight:700;font-size:1.2rem;line-height:1.3}
+.bubble{position:relative;z-index:2;background:var(--bub);color:var(--ink);padding:14px 18px;border-radius:22px;box-shadow:0 10px 40px #8d60f066;width:min(560px,94vw);margin-top:-3vh}
+.bubble p.say{white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble .x{float:right;position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:1.5rem;line-height:1;border-radius:50%;color:var(--pd)}
+.bubble:has(.x) p.say{padding-right:34px}
+.bubble input[type=text]{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid #8b6bc9;background:#fff;color:var(--ink)}
+.bubble input::placeholder,#lock input::placeholder{color:#6d5a92;opacity:1}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{background:#d9c6ff;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-size:15px}
+.chip{background:#d9c6ff;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;font-size:.92rem}
 .chip.pri{background:var(--pd);color:#fff}
 .chip:hover{filter:brightness(1.08)}
-#popSlot{position:fixed;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:30;display:none;max-width:calc(100vw - 20px)}
+#popSlot{position:fixed;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:30;display:none;max-width:calc(100vw - 20px);pointer-events:none}
 #popSlot.on{display:block;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
 #popSlot .diegoBox{flex-direction:column-reverse;align-items:flex-end;width:min(360px,92vw)}
-#popSlot .ghost{width:120px;margin-top:-18px;margin-right:6px}
-#popSlot .bubble{width:100%;margin-top:0;font-size:16px}
+#popSlot .ghost{width:120px;margin-top:-18px;margin-right:6px;pointer-events:auto}
+#popSlot .small .ghost,#popSlot .small.diegoBox .ghost{width:96px}
+#popSlot .bubble{width:100%;margin-top:0;font-size:.95rem;pointer-events:auto;max-height:60vh;overflow:auto}
 @keyframes pop{from{opacity:0;transform:translateY(30px) scale(.8)}to{opacity:1;transform:none}}
-#homeSlot{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#homeSlot{flex:1 0 auto;width:100%;display:flex;align-items:center;justify-content:center;padding:8px 0}
 .homeBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:6px 0 4px;width:100%}
-.big{background:var(--pd);color:#fff;border-radius:16px;padding:14px 22px;min-height:52px;font-size:17px;box-shadow:0 6px 24px #6b3fc955}
-.big.alt{background:var(--card);border:1px solid var(--line)}
+.big{background:var(--pd);color:#fff;border-radius:16px;padding:14px 22px;min-height:52px;box-shadow:0 6px 24px #6b3fc955}
+.big.alt{background:var(--card);border:1px solid var(--edge)}
 .big:hover{filter:brightness(1.12)}
 
 /* Navigation */
 #nav{display:flex;border-top:1px solid var(--line);background:#120a24;padding-bottom:env(safe-area-inset-bottom);z-index:40}
-#nav button{flex:1;padding:8px 4px;font-size:12px;color:var(--mut);min-height:58px}
-#nav button span{display:block;font-size:22px;line-height:1.2}
-#nav button.on{color:#fff;background:rgba(141,96,240,.22)}
+#nav button{flex:1;min-width:0;padding:8px 2px;font-size:.76rem;color:var(--mut);min-height:58px}
+#nav button span{display:block;font-size:1.3rem;line-height:1.2}
+#nav button.on{color:#fff;background:rgba(141,96,240,.28)}
 
 /* Formulare, Karten */
-textarea,input[type=text],input[type=search],input[type=password],select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx)}
+textarea,input[type=text],input[type=search],input[type=password],select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--tx)}
+::placeholder{color:var(--mut);opacity:1}
 textarea{min-height:110px;resize:vertical}
-select{width:auto}
+select{width:auto;max-width:100%}
+.stack{display:grid;gap:10px}
 .moods{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
 .mood{font-size:24px;width:48px;height:48px;border-radius:14px;background:var(--card);border:2px solid transparent}
-.mood.on{border-color:var(--p);background:rgba(141,96,240,.3)}
+.mood.on{border-color:#b896ff;background:rgba(141,96,240,.4)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
-.card .meta{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.card.found{border-color:#ffd86b;background:rgba(141,96,240,.3)}
+.card:focus{outline:0}
+.card .meta{font-size:.8rem;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
 .card .body{white-space:pre-wrap;margin:6px 0;overflow-wrap:anywhere}
-.card .acts{display:flex;gap:14px;font-size:14px}
-.card .acts button{color:var(--mut);padding:8px 2px;min-height:40px;text-decoration:underline}
-.qa .q{font-size:14px;color:var(--mut)} .qa .a{font-size:19px}
+.card .acts{display:flex;gap:22px;font-size:.85rem}
+.card .acts button{color:var(--mut);padding:8px 4px;min-height:44px;text-decoration:underline}
+.qa .q{font-size:.85rem;color:var(--mut)} .qa .a{font-size:1.1rem;overflow-wrap:anywhere}
 .btn{background:var(--pd);color:#fff;border-radius:14px;padding:12px 20px;min-height:48px}
-.btn.alt{background:var(--card);border:1px solid var(--line)}
+.btn:disabled{opacity:.6}
+.btn.alt{background:var(--card);border:1px solid var(--edge)}
 .btn.danger{background:#7a1f45}
 .set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
 details summary{cursor:pointer;color:var(--mut);padding:10px 0;min-height:44px}
-dialog{border:1px solid var(--line);border-radius:20px;background:#1a0d33;color:var(--tx);padding:20px;width:min(520px,94vw)}
+#help{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:4px 16px}
+#help summary{color:var(--tx);font-weight:600}
+#help details{border-top:1px solid var(--line)}
+#help details p{margin:0 0 12px}
+#help ol{padding-left:22px;margin:0 0 14px} #help li{margin:8px 0}
+dialog{margin:12vh auto auto;border:1px solid var(--edge);border-radius:20px;background:#1a0d33;color:var(--tx);padding:20px;width:min(520px,94vw);max-height:80vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog .row{justify-content:flex-end}
-#intro,#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
-#intro.on,#lock.on{display:flex}
-#lock{z-index:110}
-#intro .card,#lock .card{max-width:520px;background:var(--bub);color:var(--ink);padding:24px;border-radius:24px;text-align:center}
-#lock input{background:#fff;color:var(--ink);border:2px solid #cdb8ff;margin-bottom:10px;text-align:center;font-size:20px}
-#lock details{margin-top:14px;text-align:left;font-size:14px}
+.err{color:#ff9dc0;min-height:1.45em;margin-top:8px;font-size:.92rem}
+.over{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;padding:20px;overflow:auto}
+.over.on{display:flex}
+#lock{z-index:110} #stale{z-index:120}
+.over .card{margin:auto;max-width:520px;background:var(--bub);color:var(--ink);padding:24px;border-radius:24px;text-align:center}
+.over .card p{white-space:pre-wrap;text-align:left;margin-bottom:16px;font-size:1.05rem}
+.over .card p.tip{border-color:var(--pd);font-size:.9rem}
+.over .card p.err{color:#9b1d56;text-align:center;margin:0 0 8px;font-size:.92rem}
+#lock input{background:#fff;color:var(--ink);border:2px solid #8b6bc9;margin-bottom:10px;text-align:center;font-size:1.15rem}
+#lock details{margin-top:14px;text-align:left;font-size:.88rem} #lock details p{font-size:.92rem}
 #lock details summary{color:var(--pd)}
-#lock .danger{background:#7a1f45;color:#fff;border-radius:999px;padding:9px 16px;margin-top:8px}
-#intro .card p, #lock .card p{white-space:pre-wrap;text-align:left;margin-bottom:16px;font-size:18px}
-#intro svg{width:120px;height:auto;margin-bottom:8px}
+#lock .danger{background:#7a1f45;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px}
 @media (max-height:640px){.ghost{width:min(32vh,60vw)}}
 @media (prefers-reduced-motion:reduce){#popSlot.on{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
-  <section id="v-home" class="view active">
+  <div class="sr" id="sr" role="status"></div>
+  <main id="v-home" class="view active" aria-label="Diego">
+    <p class="tip" hidden>Tipp: Lege Diego zuerst auf deinen Home-Bildschirm (Teilen-Symbol, dann „Zum Home-Bildschirm“) und öffne ihn dort. Was du hier im Browser schreibst, taucht dort vielleicht nicht auf.</p>
     <div id="homeSlot">
       <div class="diegoBox" id="diegoBox">
-        <div class="ghost" id="ghost" title="Diego anstupsen">
+        <button class="ghost" id="ghost" aria-label="Diego anstupsen"><span aria-hidden="true">
 <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-label="Diego, der Begleiter">
       <defs>
-        <filter id="goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <filter id="goo" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="b"/>
-          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
+          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="s"/><feComponentTransfer in="b" result="h"><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode in="h"/><feMergeNode in="s"/></feMerge>
         </filter>
         <filter id="fade" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
-        <filter id="goo2" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <filter id="goo2" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b"/>
           <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
         </filter>
@@ -128,7 +154,7 @@ dialog .row{justify-content:flex-end}
 
       <g id="float">
         <!-- Auslaufender Außenrand: weiche Kopie der Kontur -->
-        <g filter="url(#fade)" opacity="0.5"><use href="#darkLayer"/></g>
+        
         <!-- Körper dunkel (Lavalampen-Schlieren) -->
         <g filter="url(#goo)" fill="#6b3fc9" id="darkLayer">
           <path id="head" transform="rotate(-6 485 330)"/>
@@ -173,40 +199,57 @@ dialog .row{justify-content:flex-end}
         </g>
       </g>
     </svg>
-        </div>
+        </span></button>
         <div class="bubble" id="bubble" hidden></div>
       </div>
     </div>
     <div class="homeBtns">
-      <button class="big" id="btnWrite">✏️ Etwas aufschreiben</button>
-      <button class="big alt" id="btnAsk">💬 Diego, frag mich was</button>
+      <button class="big" id="btnWrite"><span aria-hidden="true">✏️</span> Etwas aufschreiben</button>
+      <button class="big alt" id="btnAsk"><span aria-hidden="true">💬</span> Diego, frag mich was</button>
     </div>
-  </section>
+  </main>
 
-  <section id="v-notes" class="view" aria-label="Notizen">
+  <main id="v-notes" class="view" aria-label="Gedanken">
     <h2>Meine Gedanken</h2>
-    <textarea id="nt" placeholder="Was beschäftigt dich gerade? Schreib es einfach auf …" aria-label="Neue Notiz"></textarea>
-    <div class="moods" id="moods" role="group" aria-label="Stimmung"></div>
+    <textarea id="nt" placeholder="Was beschäftigt dich gerade? Schreib es einfach auf …" aria-label="Neuer Gedanke"></textarea>
+    <div id="moods"></div>
     <button class="btn" id="nsave">Aufschreiben</button>
     <h3>Rückblick</h3>
-    <input type="search" id="nsearch" placeholder="Suchen …" aria-label="Notizen durchsuchen">
+    <input type="search" id="nsearch" placeholder="Suchen, zum Beispiel ein Wort oder ein Monat …" aria-label="Gedanken durchsuchen">
+    <p class="hint" id="ncount" role="status"></p>
     <div id="nlist"></div>
-  </section>
+  </main>
 
-  <section id="v-likes" class="view" aria-label="Lieblingssachen">
+  <main id="v-likes" class="view" aria-label="Lieblingssachen">
     <h2>Meine Lieblingssachen</h2>
     <p class="hint" id="lcount"></p>
-    <div class="set"><button class="btn" id="lask">💬 Diego soll mich etwas fragen</button></div>
+    <div class="set"><button class="btn" id="lask">Diego soll mich etwas fragen</button><button class="btn alt" id="lown">Selbst etwas erzählen</button></div>
     <div id="llist"></div>
     <details><summary id="lopen">Noch offene Fragen</summary><div id="lrest"></div></details>
-  </section>
+  </main>
 
-  <section id="v-set" class="view" aria-label="Einstellungen">
+  <main id="v-set" class="view" aria-label="Einstellungen">
     <h2>Einstellungen</h2>
+    <details id="help"><summary>Anleitung und häufige Fragen</summary>
+    <ol>
+      <li><b>Aufschreiben:</b> Unter „Gedanken“ hineinschreiben, wenn du magst eine Stimmung antippen, dann „Aufschreiben“.</li>
+      <li><b>Wiederfinden:</b> Darunter steht alles nach Monaten, das Neueste zuerst. Suche nach Wörtern oder einem Monat.</li>
+      <li><b>Erzählen:</b> Diego fragt nach deinen liebsten Sachen. „Lieber nicht“ ist immer in Ordnung. Unter „Lieblingssachen“ kannst du ihm auch selbst etwas erzählen.</li>
+      <li><b>Anstupsen:</b> Tippe Diego an, dann sagt er etwas. Siehst du ihn klein mit drei Punkten, hat er etwas auf dem Herzen.</li>
+    </ol>
+    <details><summary>Wer kann meine Gedanken lesen?</summary><p>Diego schickt nichts ins Internet. Alles bleibt auf diesem Gerät. Wer dein entsperrtes Gerät in der Hand hat, kann Diego aber öffnen. Dagegen hilft ein eigener PIN unter „Diego-Sperre“.</p></details>
+    <details><summary>Ich habe meinen PIN vergessen.</summary><p>Dann kann niemand deine Gedanken öffnen, auch Rob nicht. Du kannst neu anfangen und eine Sicherung laden, falls du eine gespeichert hast.</p></details>
+    <details><summary>Diego meldet sich zu oft oder zu selten.</summary><p>Das stellst du unter „Wie oft ploppt Diego auf?“ ein. Mit × schickst du ihn weg, die Frage kommt dann ein andermal. Beim Schreiben stört er dich nicht.</p></details>
+    <details><summary>Spricht Diego meine schweren Gedanken an?</summary><p>Nein. Er erinnert dich nur an Gedanken mit ☀️, ✨ oder ❤️. Nach einem Gedanken mit 🌧️ bleibt er bis zum nächsten Morgen still. Tippst du ihn an, ist er da.</p></details>
+    <details><summary>Brauche ich Internet?</summary><p>Nur beim allerersten Öffnen und für neue Versionen. Sonst läuft Diego ohne.</p></details>
+    <details><summary>Wie geht nichts verloren?</summary><p>Lösche Diego nicht vom Home-Bildschirm und lösche in Safari nicht die Website-Daten. Speichere ab und zu eine Sicherung. Die Datei ist nicht verschlüsselt, bewahre sie also gut auf.</p></details>
+    <details><summary>Wie kommen meine Gedanken auf ein anderes Gerät?</summary><p>Hier „Sicherung speichern“, die Datei auf das andere Gerät schicken, zum Beispiel mit AirDrop, und dort „Sicherung laden“. Von allein gleichen sich die Geräte nicht ab.</p></details>
+    <details><summary>Kann ich etwas ändern oder löschen?</summary><p>Ja. Unter jedem Gedanken und jeder Lieblingssache stehen die Knöpfe dafür.</p></details>
+    </details>
     <h3>Du</h3>
-    <div class="set"><label for="sname">Mein Name</label><input type="text" id="sname" style="max-width:240px"></div>
+    <div class="set"><label for="sname">Mein Name</label><input type="text" id="sname" maxlength="40" autocomplete="off" style="max-width:240px"></div>
     <h3>Wie oft ploppt Diego auf?</h3>
-    <div class="set"><select id="sfreq" aria-label="Häufigkeit">
+    <div class="set"><select id="sfreq" aria-label="Wie oft ploppt Diego auf?">
       <option value="oft">Oft (alle paar Minuten)</option><option value="normal">Ab und zu</option>
       <option value="selten">Selten</option><option value="nie">Nie, nur wenn ich ihn anstupse</option></select>
       <button class="btn alt" id="stest">Diego, sag mal was</button></div>
@@ -217,37 +260,38 @@ dialog .row{justify-content:flex-end}
     <p class="hint">Mit PIN werden deine Gedanken verschlüsselt und Diego sperrt sich, wenn du eine Minute weg warst. Vergisst du den PIN, sind sie nicht zu retten. Sicherungsdateien bleiben unverschlüsselt.</p>
     </div>
     <h3>Sicherung</h3>
-    <p class="hint">Alles bleibt auf diesem Gerät, auch ohne Internet. Eine Sicherung ist wie ein Fotoalbum-Backup: Wenn mal etwas verloren geht, kannst du sie zurückladen.</p>
+    <p class="hint">Alles bleibt auf diesem Gerät. Eine Sicherung ist deine Kopie, falls mal etwas verloren geht.</p>
     <div class="set">
       <button class="btn" id="sbackup">Sicherung speichern</button>
       <button class="btn alt" id="srestore">Sicherung laden</button>
-      <button class="btn alt" id="stext">Notizen als Text speichern</button>
-      <input type="file" id="sfile" accept=".json,application/json" hidden>
+      <button class="btn alt" id="stext">Gedanken als Text speichern</button>
+      <input type="file" id="sfile" accept=".json,.txt,application/json,text/plain" hidden>
     </div>
     <p class="hint" id="slast"></p>
     <h3>Aufräumen</h3>
     <div class="set"><button class="btn danger" id="swipe">Alles löschen</button></div>
     <p class="hint" style="margin-top:24px">Diego wurde von Chanty gezeichnet. 💜</p>
-  </section>
+  </main>
 
   <nav id="nav" aria-label="Bereiche">
-    <button data-v="home" class="on"><span>🏠</span>Diego</button>
-    <button data-v="notes"><span>📝</span>Gedanken</button>
-    <button data-v="likes"><span>💜</span>Lieblingssachen</button>
-    <button data-v="set"><span>⚙️</span>Einstellungen</button>
+    <button data-v="home" class="on"><span aria-hidden="true">🏠</span>Diego</button>
+    <button data-v="notes"><span aria-hidden="true">📝</span>Gedanken</button>
+    <button data-v="likes"><span aria-hidden="true">💜</span>Lieblingssachen</button>
+    <button data-v="set"><span aria-hidden="true">⚙️</span>Einstellungen</button>
   </nav>
 
-  <div id="popSlot" aria-live="polite"></div>
+  <div id="popSlot"></div>
 </div>
 
-<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
-<div id="lock"><div class="card"><h2>🔒 Diego ist gesperrt</h2>
-  <input type="password" id="lockpin" placeholder="Dein PIN" autocomplete="current-password" aria-label="PIN">
-  <p class="hint" id="lockerr" style="text-align:center;min-height:1.4em;color:#9b1d56"></p>
-  <button class="chip pri" id="lockgo">Öffnen</button>
+<dialog id="dlg" aria-labelledby="dlgT"><form id="dform" novalidate></form></dialog>
+<div id="intro" class="over" role="dialog" aria-modal="true" aria-label="Eine Karte für dich"><div class="card"><p id="introT"></p><p class="tip" hidden>Tipp: Lege Diego erst auf deinen Home-Bildschirm (Teilen-Symbol, dann „Zum Home-Bildschirm“) und öffne ihn dort.</p><button class="chip pri" id="introB">Hallo, Diego 💜</button></div></div>
+<div id="lock" class="over" role="dialog" aria-modal="true" aria-labelledby="lockT"><div class="card"><h2 id="lockT">🔒 Diego ist gesperrt</h2>
+  <form id="lockform"><input type="password" id="lockpin" placeholder="Dein PIN" autocomplete="current-password" aria-label="PIN">
+  <p class="err" id="lockerr" role="alert"></p>
+  <button class="chip pri" id="lockgo">Öffnen</button></form>
   <details><summary>PIN vergessen?</summary><p>Ohne PIN lassen sich die Gedanken nicht mehr lesen. Du kannst neu anfangen (alles wird gelöscht) und eine gespeicherte Sicherungsdatei wieder laden.</p><button class="danger" id="lockwipe">Alles löschen und neu anfangen</button></details>
 </div></div>
-<div id="intro"><div class="card"><p id="introT"></p><button class="chip pri" id="introB">Hallo, Diego 💜</button></div></div>
+<div id="stale" class="over" role="dialog" aria-modal="true" aria-label="Diego ist woanders offen"><div class="card"><p>Diego ist gerade in einem anderen Fenster offen. Damit nichts durcheinanderkommt, schreibt immer nur eins.</p><button class="chip pri" id="staleB">Hier weitermachen</button></div></div>
 
 <script>
 /* ===== Von Rob änderbar ===== */
@@ -434,11 +478,12 @@ const CONFIG = {
   window.diego = { glance() { if (glanceStart < 0) nextGlance = 0; }, smile() { if (smileStart < 0) nextSmile = 0; } };
   function frame(ms) {
     const t = ms / 1000;
-    if (document.hidden || window.__diegoPause) { requestAnimationFrame(frame); return; }
+    if (document.hidden || window.__diegoPause || ms - (window.__diegoLast || 0) < 30) { requestAnimationFrame(frame); return; }
+    window.__diegoLast = ms;
     idle(t); tail(t); twinkle(t); blink(t); glance(t); smile(t);
     requestAnimationFrame(frame);
   }
-  if (reduce) { idle(0); tail(3); twinkle(0); } else requestAnimationFrame(frame);
+  if (reduce) { idle(0); tail(3); twinkle(0); blink(0); glance(0); smile(0); } else requestAnimationFrame(frame);
 })();
 </script>
 <script>
@@ -458,70 +503,101 @@ function h(tag, attrs = {}, ...kids) {
   return e;
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const DAY = 864e5;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const MIN = 6e4, DAY = 864e5;
 
-/* ===== Fragen ===== (a = Antwort, Diego spricht in der dritten Person über sie) */
+/* ===== Fragen ===== ({a} = Antwort. Doppelpunkt-Form, damit jede Antwort grammatisch passt; Schlusszeichen setzt fact()) */
 const QS = [
- ['food','Essen & Trinken','Was isst du am allerliebsten?','z. B. Lasagne','Ihr Lieblingsessen ist {a}.'],
- ['sweet','Essen & Trinken','Welche Süßigkeit oder welcher Kuchen geht immer?','','Bei {a} sagt sie nie nein.'],
- ['drink','Essen & Trinken','Was trinkst du am liebsten, wenn es gemütlich ist?','','Wenn es gemütlich wird, trinkt sie am liebsten {a}.'],
- ['breakfast','Essen & Trinken','Wie sieht dein perfektes Frühstück aus?','','Ihr perfektes Frühstück: {a}.'],
- ['ice','Essen & Trinken','Welche Eissorte nimmst du?','','Beim Eis nimmt sie {a}.'],
- ['morning','Essen & Trinken','Kaffee, Tee oder etwas ganz anderes am Morgen?','','Am Morgen trinkt sie {a}.'],
- ['color','Gemütlich','Welche Farbe magst du am liebsten?','','Ihre Lieblingsfarbe ist {a}.'],
- ['season','Gemütlich','Welche Jahreszeit ist deine?','','Ihre liebste Jahreszeit: {a}.'],
- ['smell','Gemütlich','Welcher Duft macht dich glücklich?','','Dieser Duft macht sie glücklich: {a}.'],
- ['cozy','Gemütlich','Was macht einen Abend für dich richtig gemütlich?','','Gemütlich wird es für sie mit {a}.'],
- ['weather','Gemütlich','Welches Wetter magst du?','','Bei {a} geht ihr das Herz auf.'],
- ['start','Gemütlich','Was hilft dir, gut in den Tag zu starten?','','Gut in den Tag startet sie mit {a}.'],
- ['night','Gemütlich','Bist du eher Nachteule oder Frühaufsteherin?','','Sie ist {a}.'],
- ['song','Musik, Filme & Bücher','Welches Lied kannst du immer hören?','','Dieses Lied kann sie immer hören: {a}.'],
- ['band','Musik, Filme & Bücher','Wen hörst du am liebsten (Band oder Sänger*in)?','','Am liebsten hört sie {a}.'],
- ['movie','Musik, Filme & Bücher','Welcher Film geht immer?','','Ihr Lieblingsfilm: {a}.'],
- ['series','Musik, Filme & Bücher','Welche Serie hast du besonders gern geschaut?','','Diese Serie mag sie: {a}.'],
- ['book','Musik, Filme & Bücher','Welches Buch hat dich berührt?','','Ein Buch, das sie berührt hat: {a}.'],
- ['hobby','Kreatives & Freizeit','Was machst du in deiner Freizeit am liebsten?','','In ihrer Freizeit macht sie am liebsten {a}.'],
- ['create','Kreatives & Freizeit','Was gestaltest oder zeichnest du am liebsten?','','Kreativ ist sie am liebsten mit {a}.'],
- ['inspo','Kreatives & Freizeit','Was inspiriert dich?','','Inspiration findet sie bei {a}.'],
- ['talent','Kreatives & Freizeit','Was kannst du richtig gut?','','Richtig gut kann sie {a}.'],
- ['learn','Kreatives & Freizeit','Was würdest du gern lernen?','','Lernen möchte sie gern {a}.'],
- ['place','Orte & Tiere','Wo fühlst du dich am wohlsten?','','Am wohlsten fühlt sie sich: {a}.'],
- ['trip','Orte & Tiere','Wohin würdest du gern reisen?','','Ihr Reiseziel zum Träumen: {a}.'],
- ['animal','Orte & Tiere','Welches Tier magst du am liebsten?','','Ihr Lieblingstier ist {a}.'],
- ['flower','Orte & Tiere','Welche Blume oder Pflanze gefällt dir?','','Ihre Lieblingsblume: {a}.'],
- ['laugh','Herz & Gefühle','Worüber kannst du so richtig lachen?','','Zum Lachen bringt sie {a}.'],
- ['comfort','Herz & Gefühle','Was tröstet dich, wenn der Tag schwer war?','','Wenn der Tag schwer war, tröstet sie {a}.'],
- ['joy','Herz & Gefühle','Welche kleine Sache macht dir sofort gute Laune?','','Sofort gute Laune bekommt sie von {a}.'],
- ['proud','Herz & Gefühle','Worauf bist du in letzter Zeit stolz?','','Stolz ist sie auf {a}.'],
- ['grateful','Herz & Gefühle','Wofür bist du heute dankbar?','','Dankbar ist sie für {a}.'],
- ['child','Herz & Gefühle','Woran erinnerst du dich aus deiner Kindheit gern?','','Eine schöne Kindheitserinnerung: {a}.'],
- ['compliment','Herz & Gefühle','Welches Kompliment hat dich zuletzt gefreut?','','Dieses Kompliment hat sie gefreut: {a}.'],
- ['dream','Wünsche & Träume','Was wünschst du dir für das nächste Jahr?','','Fürs nächste Jahr wünscht sie sich {a}.'],
- ['wish','Wünsche & Träume','Worüber würdest du dich richtig freuen?','','Darüber würde sie sich freuen: {a}.'],
- ['power','Wünsche & Träume','Welche Superkraft hättest du gern?','','Als Superkraft hätte sie gern {a}.'],
- ['xmas','Wünsche & Träume','Was liebst du an Weihnachten?','','An Weihnachten liebt sie {a}.'],
- ['diego','Über mich','Was gefällt dir an mir?','','An mir mag sie {a}. Das macht mich ganz verlegen.']
-].map(([id, cat, q, ph, fact]) => ({ id, cat, q, ph, fact }));
+ ['food','Essen & Trinken','Was isst du am allerliebsten?','Ihr Lieblingsessen ist {a}'],
+ ['sweet','Essen & Trinken','Welche Süßigkeit oder welcher Kuchen geht immer?','Dazu sagt sie nie nein: {a}'],
+ ['drink','Essen & Trinken','Was trinkst du am liebsten, wenn es gemütlich ist?','Ihr Getränk für gemütliche Stunden: {a}'],
+ ['breakfast','Essen & Trinken','Wie sieht dein perfektes Frühstück aus?','Ihr perfektes Frühstück: {a}'],
+ ['ice','Essen & Trinken','Welche Eissorte nimmst du?','Ihre Eissorte: {a}'],
+ ['morning','Essen & Trinken','Kaffee, Tee oder etwas ganz anderes am Morgen?','Das trinkt sie am Morgen: {a}'],
+ ['color','Gemütlich','Welche Farbe magst du am liebsten?','Ihre Lieblingsfarbe ist {a}'],
+ ['season','Gemütlich','Welche Jahreszeit ist deine?','Ihre liebste Jahreszeit: {a}'],
+ ['smell','Gemütlich','Welcher Duft macht dich glücklich?','Dieser Duft macht sie glücklich: {a}'],
+ ['cozy','Gemütlich','Was macht einen Abend für dich richtig gemütlich?','So wird ihr Abend gemütlich: {a}'],
+ ['weather','Gemütlich','Welches Wetter magst du?','Ihr Lieblingswetter: {a}'],
+ ['start','Gemütlich','Was hilft dir, gut in den Tag zu starten?','So startet sie gut in den Tag: {a}'],
+ ['night','Gemütlich','Bist du eher Nachteule oder Frühaufsteherin?','Nachteule oder Frühaufsteherin? Sie sagt: {a}'],
+ ['song','Musik, Filme & Bücher','Welches Lied kannst du immer hören?','Dieses Lied kann sie immer hören: {a}'],
+ ['band','Musik, Filme & Bücher','Welche Musik hörst du am liebsten?','Das hört sie am liebsten: {a}'],
+ ['movie','Musik, Filme & Bücher','Welcher Film geht immer?','Ihr Lieblingsfilm: {a}'],
+ ['series','Musik, Filme & Bücher','Welche Serie hast du besonders gern geschaut?','Diese Serie mag sie: {a}'],
+ ['book','Musik, Filme & Bücher','Welches Buch hat dich berührt?','Ein Buch, das sie berührt hat: {a}'],
+ ['hobby','Kreatives & Freizeit','Was machst du in deiner Freizeit am liebsten?','Das macht sie in ihrer Freizeit am liebsten: {a}'],
+ ['create','Kreatives & Freizeit','Was gestaltest oder zeichnest du am liebsten?','Das gestaltet sie am liebsten: {a}'],
+ ['inspo','Kreatives & Freizeit','Was inspiriert dich?','Das inspiriert sie: {a}'],
+ ['talent','Kreatives & Freizeit','Was kannst du richtig gut?','Das kann sie richtig gut: {a}'],
+ ['learn','Kreatives & Freizeit','Was würdest du gern lernen?','Das möchte sie gern lernen: {a}'],
+ ['place','Orte & Tiere','Wo fühlst du dich am wohlsten?','Hier fühlt sie sich am wohlsten: {a}'],
+ ['trip','Orte & Tiere','Wohin würdest du gern reisen?','Ihr Reiseziel zum Träumen: {a}'],
+ ['animal','Orte & Tiere','Welches Tier magst du am liebsten?','Ihr Lieblingstier: {a}'],
+ ['flower','Orte & Tiere','Welche Blume oder Pflanze gefällt dir?','Ihre Lieblingsblume: {a}'],
+ ['laugh','Herz & Gefühle','Worüber kannst du so richtig lachen?','Das bringt sie zum Lachen: {a}'],
+ ['comfort','Herz & Gefühle','Was tröstet dich, wenn der Tag schwer war?','Das tröstet sie an schweren Tagen: {a}'],
+ ['joy','Herz & Gefühle','Welche kleine Sache macht dir sofort gute Laune?','Das macht ihr sofort gute Laune: {a}'],
+ ['proud','Herz & Gefühle','Worauf bist du stolz?','Darauf ist sie stolz: {a}'],
+ ['grateful','Herz & Gefühle','Wofür bist du dankbar?','Dafür ist sie dankbar: {a}'],
+ ['child','Herz & Gefühle','Woran erinnerst du dich aus deiner Kindheit gern?','Eine schöne Kindheitserinnerung: {a}'],
+ ['compliment','Herz & Gefühle','Welches Kompliment hat dich gefreut?','Dieses Kompliment hat sie gefreut: {a}'],
+ ['dream','Wünsche & Träume','Was wünschst du dir für die Zukunft?','Das wünscht sie sich: {a}'],
+ ['wish','Wünsche & Träume','Worüber würdest du dich richtig freuen?','Darüber würde sie sich freuen: {a}'],
+ ['power','Wünsche & Träume','Welche Superkraft hättest du gern?','Diese Superkraft hätte sie gern: {a}'],
+ ['xmas','Wünsche & Träume','Was liebst du an Weihnachten?','Das liebt sie an Weihnachten: {a}'],
+ ['diego','Über mich','Was gefällt dir an mir?','Ich werde ganz verlegen. Das mag sie an mir: {a}']
+].map(([id, cat, q, fact]) => ({ id, cat, q, fact, ph: id === 'food' ? 'z. B. Lasagne' : '' }));
 const QID = Object.fromEntries(QS.map(q => [q.id, q]));
-const PREFIX = ['Ich mag {n}.', 'Ich mag {n} sehr.', 'Psst, ich verrate etwas: Ich mag {n}.', 'Ich hab {n} gern.', 'Ich muss kurz sagen: {n} ist lieb.'];
+const PREFIX = ['Ich mag {n}.', 'Ich mag {n} sehr.', 'Psst, ich verrate etwas: Ich mag {n}.', 'Ich hab {n} gern.', 'Ich muss kurz sagen: {n} ist lieb.', 'Ich denke gerade an {n}.', 'Weißt du, wen ich mag? {n}.'];
+const LINES = ['Ich mag {n}. Einfach so.', 'Psst: {n} hat mich gezeichnet. Ich bin ein bisschen stolz.', 'Ich hab {n} gern. Mehr wollte ich gar nicht sagen.', 'Hier ist es schön. Hier wohnt {n}.'];
 const IDLE = ['Ich bin da, wenn du etwas aufschreiben magst.', 'Kein Stress. Ich warte gern.', 'Wenn dir etwas durch den Kopf geht: ich höre zu.', 'Schön, dass du da bist.', 'Wir müssen nichts tun. Wir können auch einfach hier sein.'];
-const MOODS = ['☀️', '✨', '💭', '🌧️', '❤️'];
+const RAIN = '🌧️', GOOD = ['☀️', '✨', '❤️'];
+const MOODS = [['☀️', 'sonnig'], ['✨', 'besonders'], ['💭', 'nachdenklich'], [RAIN, 'schwer'], ['❤️', 'herzlich']];
+const moodName = m => (MOODS.find(x => x[0] === m) || [])[1] || '';
 
-/* ===== Speicher ===== */
+/* ===== Speicher ===== (Schlüssel und v:1 bleiben, damit alte Daten weiter lesbar sind) */
 const KEY = 'diego-chanty-v1';
-const defaults = () => ({ v: 1, name: CONFIG.name, notes: [], answers: {}, skipped: {}, freq: 'normal', intro: false, lastBackup: 0, backupAsked: 0, shown: [] });
-let storeOK = true, locked = false, lockKey = null, lockSalt = null, saveChain = Promise.resolve(), booted = false, hiddenAt = 0, fails = 0;
+const defaults = () => ({ v: 1, name: CONFIG.name, notes: [], answers: {}, own: [], skipped: {}, freq: 'normal', intro: false, lastBackup: 0, backupAsked: 0,
+  shown: [], memShown: {}, lastPop: 0, calmUntil: 0, draft: null, ask: null, edit: null });
+let storeOK = true, broken = false, blocked = false, stale = false, locked = false, lockKey = null, lockSalt = null, saveChain = Promise.resolve(true), booted = false, hiddenAt = 0, shownAt = Date.now(), fails = 0;
+const valid = j => j && typeof j === 'object' && Array.isArray(j.notes);
 function load() {
-  try { const r = localStorage.getItem(KEY); if (r) { const j = JSON.parse(r); if (j && j.enc) { locked = true; return defaults(); } return Object.assign(defaults(), j); } } catch (e) { storeOK = false; }
-  return defaults();
+  let r = null;
+  try { r = localStorage.getItem(KEY); } catch (e) { storeOK = false; }
+  if (!r) return defaults();
+  try {
+    const j = JSON.parse(r);
+    if (j && j.enc) { locked = true; return defaults(); }
+    if (valid(j)) return Object.assign(defaults(), j);
+  } catch (e) {}
+  broken = true;                                       // beschädigt: Rohtext aufheben, erst dann neu beginnen
+  try { localStorage.setItem(KEY + '-defekt-' + Date.now(), r); } catch (e) { blocked = true; }
+  return Object.assign(defaults(), { intro: true });
 }
 let S = load();
-function save() {
-  if (locked) return;                                  // gesperrt: nie etwas überschreiben
+function save() {                                      // liefert ein Versprechen: true = wirklich gespeichert
+  if (locked || stale || blocked) return Promise.resolve(false);
   const txt = JSON.stringify(S), k = lockKey, salt = lockSalt;
-  if (k) saveChain = saveChain.then(async () => { try { localStorage.setItem(KEY, await encryptText(k, salt, txt)); } catch (e) { storeOK = false; } });
-  else { try { localStorage.setItem(KEY, txt); } catch (e) { storeOK = false; } }
+  const put = t => { try { if (stale) return false; localStorage.setItem(KEY, t); storeOK = true; return true; } catch (e) { storeOK = false; warnFull(); return false; } };
+  if (!k) return Promise.resolve(put(txt));
+  return saveChain = saveChain.then(async () => { try { return put(await encryptText(k, salt, txt)); } catch (e) { return false; } });
 }
+let warned = 0;
+function warnFull() {
+  if (Date.now() - warned < MIN) return; warned = Date.now();
+  setTimeout(() => { if (!locked) say({ text: 'Oh. Ich konnte das nicht speichern, der Platz ist voll. Bitte speichere eine Sicherung und lösche ein paar alte Gedanken.', called: true, buttons: [{ label: 'Zur Sicherung', fn: () => { dismiss(); go('set'); $('#sbackup').focus(); } }] }); }, 0);
+}
+/* Zwei Fenster: Das ältere schreibt nicht mehr, sonst überschreibt es Neueres (oder hebt die Verschlüsselung auf) */
+addEventListener('storage', e => {
+  if (e.key !== KEY && e.key !== null) return;
+  if (stale) return; stale = true;
+  if (dlg.open) dlg.close();
+  ['#app', '#lock', '#intro'].forEach(s => { $(s).inert = true; });
+  $('#stale').classList.add('on'); $('#staleB').focus();
+});
+$('#staleB').addEventListener('click', () => location.reload());
+
 /* ===== Verschlüsselung (PIN) ===== */
 const TE = new TextEncoder(), TD = new TextDecoder();
 const cryptoOK = !!(window.crypto && crypto.subtle && window.isSecureContext);
@@ -538,228 +614,351 @@ async function encryptText(key, salt, text) {
 }
 async function openWith(pin) {                         // gibt {key, salt, data} oder null
   try {
-    const w = JSON.parse(localStorage.getItem(KEY)); const salt = fromB64(w.salt);
+    await saveChain; const w = JSON.parse(localStorage.getItem(KEY)); const salt = fromB64(w.salt);
     const key = await deriveKey(pin, salt);
     const data = JSON.parse(TD.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(w.iv) }, key, fromB64(w.ct))));
     return { key, salt, data };
   } catch (e) { return null; }
 }
-try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 
 /* ===== Hilfen ===== */
 const fmtDate = ts => new Date(ts).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtMonth = ts => new Date(ts).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
 const fmtTime = ts => new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 const clip = (t, n = 140) => { t = t.replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-const fill = (s, a) => s.replace(/\{n\}/g, S.name).replace(/\{a\}/g, a);
-function greeting() { const hr = new Date().getHours(); return hr < 5 ? 'Noch wach' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend'; }
+const named = s => s.replace(/\{n\}/g, () => S.name);
+const stop = s => /[.!?…]["“”»)]?$/.test(s) ? s : s + '.';
+const fact = (q, a) => stop(q.fact.replace('{a}', () => a.trim()));
+const later = (fn, ms) => { let t; const f = () => { clearTimeout(t); t = setTimeout(fn, ms); }; f.cancel = () => clearTimeout(t); return f; };
+function greeting() { const hr = new Date().getHours(); return hr < 5 ? 'Noch wach, ' + S.name + '?' : (hr < 11 ? 'Guten Morgen, ' : hr < 18 ? 'Hallo, ' : 'Guten Abend, ') + S.name + '!'; }
+const raining = () => Date.now() < S.calmUntil;
+function calmDown() { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); S.calmUntil = +d; }   // nach einem schweren Gedanken: Ruhe bis zum nächsten Morgen
 
-/* ===== Diego: Bühne ===== */
-const box = $('#diegoBox'), bubble = $('#bubble'), homeSlot = $('#homeSlot'), popSlot = $('#popSlot');
-let view = 'home', cur = null, painted = null, idleCur = null, curTimer = 0;
-const diegoHook = () => window.diego || { glance() {}, smile() {} };
+/* ===== Diego: Bühne =====
+   Karte: text, input?, buttons?, called (von ihr gerufen: bleibt stehen), auto (reiner Satz: geht nach ms), small (eingeklappt zum kleinen Geist), value (angefangene Antwort) */
+const app = $('#app'), box = $('#diegoBox'), bubble = $('#bubble'), homeSlot = $('#homeSlot'), popSlot = $('#popSlot');
+let view = 'home', cur = null, parked = null, painted = null, idleCur = null, curTimer = 0;
+const diego = () => window.diego || { glance() {}, smile() {} };
+const newIdle = () => ({ text: greeting() + ' ' + pick(IDLE), idle: true });
 
-function newIdle() { return { text: greeting() + ', ' + S.name + '! ' + pick(IDLE) }; }
-function setCur(c, opts = {}) {
-  clearTimeout(curTimer); cur = c;
-  if (c && c.auto) curTimer = setTimeout(() => { if (cur === c) setCur(null); }, c.auto);
-  if (!c && view === 'home') idleCur = newIdle();
-  render();
-  if (c && !opts.quiet) { diegoHook().glance(); }
+function setCur(c) {
+  if (c && cur && cur.value && cur !== c) parked = cur;           // angefangene Antwort nie wegwerfen
+  if (!c && parked) { c = parked; parked = null; }
+  if (!c && cur && view === 'home') idleCur = newIdle();
+  cur = c; painted = null; watch(); render();
 }
+const say = c => setCur(c);
+function dismiss() { if (cur && cur.kind === 'q') { S.ask = null; save(); } setCur(null); }
+function watch() {                                     // ruhige Uhr: läuft neu an, sobald sie die Blase berührt
+  clearTimeout(curTimer); const c = cur;
+  if (!c || c.value || (c.called && !c.auto && !c.small)) return;
+  curTimer = setTimeout(() => {
+    if (cur !== c || c.value) return;
+    if (bubble.contains(document.activeElement)) { watch(); return; }
+    if (c.auto || c.small) setCur(null); else { c.small = true; painted = null; watch(); render(); }
+  }, c.small ? 120000 : c.auto || 45000);     // eingeklappt schaut er noch zwei Minuten, dann geht er still
+}
+['pointerdown', 'focusin', 'input'].forEach(t => bubble.addEventListener(t, watch));
+
 function render() {
-  const onHome = view === 'home';
-  const slot = onHome ? homeSlot : popSlot;
+  const onHome = view === 'home', slot = onHome ? homeSlot : popSlot;
   if (box.parentNode !== slot) slot.appendChild(box);
   popSlot.classList.toggle('on', !onHome && !!cur);
-  window.__diegoPause = !(onHome || cur);
-  const c = cur || (onHome ? (idleCur || (idleCur = newIdle())) : null);
-  if (c === painted) return;
-  painted = c;
-  bubble.replaceChildren();
-  if (!c) { bubble.hidden = true; return; }
-  bubble.hidden = false;
+  app.classList.toggle('guest', !onHome && !!cur);
+  box.classList.toggle('small', !!(cur && cur.small));
+  window.__diegoPause = locked || !(onHome || cur);
+  $('#ghost').setAttribute('aria-label', cur && cur.small ? 'Diego möchte etwas sagen. Antippen zum Lesen' : 'Diego anstupsen');
+  const c = cur && !cur.small ? cur : (onHome ? (idleCur || (idleCur = newIdle())) : null);
+  if (c && c === painted) return;
+  painted = c; bubble.replaceChildren();
+  bubble.hidden = !c; if (!c) return;
+  if (!c.idle) $('#sr').textContent = c.text;
   bubble.append(h('p', { class: 'say' }, c.text));
+  if (c.idle) return;
+  bubble.append(h('button', { class: 'x', 'aria-label': 'Schließen', onclick: dismiss }, '×'));
   let inp = null;
   if (c.input) {
-    inp = h('input', { type: 'text', maxlength: 200, placeholder: c.input.ph || 'Deine Antwort …', 'aria-label': 'Deine Antwort' });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = (c.buttons || []).find(x => x.primary); b && b.fn(inp.value.trim(), inp); } });
+    inp = h('input', { type: 'text', maxlength: 200, placeholder: c.input.ph || 'Deine Antwort …', 'aria-label': 'Deine Antwort', autocomplete: 'off' });
+    inp.value = c.value || '';
+    inp.addEventListener('input', () => { c.value = inp.value; keepAsk(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { const b = c.buttons.find(x => x.primary); b.fn(inp.value.trim(), inp); } });
     bubble.append(inp);
-    if (view === 'home' && !('ontouchstart' in window)) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    if (c.called && onHome && !('ontouchstart' in window)) setTimeout(() => inp.focus({ preventScroll: true }), 50);
   }
   if (c.buttons) bubble.append(h('div', { class: 'row' }, c.buttons.map(b =>
     h('button', { class: 'chip' + (b.primary ? ' pri' : ''), onclick: () => b.fn(inp ? inp.value.trim() : '', inp) }, b.label))));
 }
-function dismiss() { setCur(null); }
+const keepAsk = later(() => { const c = cur && cur.kind === 'q' ? cur : parked; S.ask = c && c.value ? { id: c.id, v: c.value } : null; save(); }, 500);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !cur || dlg.open || locked || cur.small) return;
+  if (cur.value) { cur.small = true; painted = null; render(); } else dismiss();
+});
 
 /* ===== Inhalte, die Diego sagt ===== */
-function questionCard(q) {
+function questionCard(q, called, value) {
   return {
-    text: q.q, input: { ph: q.ph }, kind: 'q',
+    text: q.q, input: { ph: q.ph }, kind: 'q', id: q.id, called, value: value || '',
     buttons: [
       { label: 'Merken', primary: true, fn: (v, inp) => { if (!v) { inp && inp.focus(); return; } answer(q, v); } },
-      { label: 'Lieber nicht', fn: () => { S.skipped[q.id] = Date.now(); save(); setCur({ text: 'Ist ganz okay. Vielleicht ein andermal.', auto: 4000 }, { quiet: true }); } }
+      { label: 'Lieber nicht', fn: () => { S.skipped[q.id] = Date.now(); S.ask = null; cur = null; save(); say({ text: 'Ist ganz okay. Vielleicht ein andermal.', auto: 10000 }); } }
     ]
   };
 }
-function answer(q, v) {
-  S.answers[q.id] = { a: v, ts: Date.now() }; delete S.skipped[q.id]; save();
-  diegoHook().smile();
-  setCur({ text: 'Hab ich mir gemerkt. 💜\n' + fill(q.fact, v), auto: 12000, buttons: [{ label: 'Noch eine Frage', fn: () => askNow() }, { label: 'Danke, Diego', fn: dismiss }] }, { quiet: true });
+async function answer(q, v) {
+  const old = S.answers[q.id]; keepAsk.cancel();
+  S.answers[q.id] = { a: v, ts: Date.now() }; delete S.skipped[q.id]; S.ask = null;
+  if (!await save()) { if (locked) return; if (old) S.answers[q.id] = old; else delete S.answers[q.id]; return; }
+  if (locked) return;
+  cur = null; diego().smile();
+  say({ text: 'Hab ich mir gemerkt. 💜\n' + fact(q, v), called: view === 'home', buttons: [{ label: 'Noch eine Frage', fn: () => askNow() }, { label: 'Danke, Diego', fn: dismiss }] });
+  const b = $('.row .chip', bubble); if (b) b.focus({ preventScroll: true });
   if (view === 'likes') renderLikes();
 }
-function factCard(q) {
-  const a = S.answers[q.id].a;
-  return { text: fill(pick(PREFIX), a) + ' ' + fill(q.fact, a), auto: 20000, buttons: [{ label: '💜', fn: () => { diegoHook().smile(); dismiss(); } }] };
+const heart = () => [{ label: '💜 Danke', fn: () => { diego().smile(); dismiss(); } }];
+const facts = () => [...QS.filter(q => S.answers[q.id]).map(q => ({ id: q.id, text: fact(q, S.answers[q.id].a) })), ...S.own.map(o => ({ id: o.id, text: o.t.replace(/[.:?!\s]+$/, '') + '? ' + stop(o.a) }))];
+function factCard(called) {                            // null, wenn gerade alles frisch erzählt ist
+  const all = facts(), fresh = all.filter(f => !S.shown.includes(f.id));
+  if (!fresh.length) { S.shown = []; return null; }
+  const f = pick(fresh); S.shown.push(f.id);
+  return { text: named(pick(PREFIX)) + ' ' + f.text, called, buttons: heart() };
+}
+const lineCard = called => ({ text: named(pick(LINES)), called, buttons: heart() });
+function anniversary() {                               // nur schöne Gedanken, genau heute vor n Monaten oder Jahren
+  const t = new Date();
+  const hits = S.notes.filter(n => {
+    if (n.quiet || !GOOD.includes(n.mood) || Date.now() - (S.memShown[n.id] || 0) < 30 * DAY) return false;
+    const d = new Date(n.ts); return d.getDate() === t.getDate() && (t.getFullYear() - d.getFullYear()) * 12 + t.getMonth() - d.getMonth() >= 1;
+  });
+  return hits.length ? pick(hits) : null;
 }
 function memoryCard(n) {
-  return { text: 'Weißt du noch? Am ' + fmtDate(n.ts) + ' hast du aufgeschrieben:\n„' + clip(n.text) + '“', auto: 30000, buttons: [{ label: 'Anschauen', fn: () => { dismiss(); go('notes'); } }, { label: 'Danke', fn: dismiss }] };
+  const d = new Date(n.ts), t = new Date(), m = (t.getFullYear() - d.getFullYear()) * 12 + t.getMonth() - d.getMonth(), y = m / 12;
+  const ago = m === 1 ? 'einem Monat' : m === 12 ? 'einem Jahr' : Number.isInteger(y) ? y + ' Jahren' : m + ' Monaten';
+  S.memShown[n.id] = Date.now();
+  return { text: 'Heute vor ' + ago + ' hast du aufgeschrieben:\n„' + clip(n.text) + '“', buttons: [
+    { label: 'Anschauen', primary: true, fn: () => { dismiss(); showNote(n.id); } }, { label: 'Danke', fn: dismiss },
+    { label: 'Nicht mehr zeigen', fn: () => { n.quiet = true; save(); say({ text: 'Mach ich. Der Gedanke bleibt bei dir, ich spreche ihn nicht mehr an.', auto: 10000 }); } }] };
 }
 function backupCard() {
-  S.backupAsked = Date.now(); save();
-  return { text: 'Magst du eine Sicherung speichern? Dann geht von deinen Gedanken nichts verloren.', buttons: [{ label: 'Sicherung speichern', primary: true, fn: () => { doBackup(); dismiss(); } }, { label: 'Später', fn: dismiss }] };
+  S.backupAsked = Date.now();
+  return { text: 'Magst du eine Sicherung speichern? Dann geht von deinen Gedanken nichts verloren.', buttons: [{ label: 'Sicherung speichern', primary: true, fn: () => { dismiss(); doBackup(); } }, { label: 'Später', fn: dismiss }] };
 }
 function nextQuestion() {
-  const now = Date.now();
-  const open = QS.filter(q => !S.answers[q.id] && !(S.skipped[q.id] && now - S.skipped[q.id] < 14 * DAY));
+  const now = Date.now(), d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+  const open = QS.filter(q => !S.answers[q.id] && !(S.skipped[q.id] && now - S.skipped[q.id] < 14 * DAY) && (q.id !== 'xmas' || md >= 1115 || md <= 106));
   if (!open.length) return null;
-  const lastCat = S.lastCat;
-  const other = open.filter(q => q.cat !== lastCat);
-  const q = pick(other.length ? other : open);
-  S.lastCat = q.cat; save();
-  return q;
+  const other = open.filter(q => q.cat !== S.lastCat), q = pick(other.length ? other : open);
+  S.lastCat = q.cat; return q;
 }
 function askNow() {
-  const q = nextQuestion();
-  if (!q) { setCur({ text: 'Ich habe dich schon alles gefragt! Wenn dir etwas Neues einfällt, schreib es bei „Gedanken“ auf.', auto: 10000, buttons: [{ label: 'Okay', fn: dismiss }] }); return; }
-  setCur(questionCard(q));
+  if (cur && cur.kind === 'q' && cur.value) { cur.small = false; cur.called = true; painted = null; render(); return; }
+  const q = nextQuestion(); save();
+  if (q) { say(questionCard(q, true)); return; }
+  const rest = QS.some(x => !S.answers[x.id]);
+  say({ text: rest ? 'Gerade habe ich keine neue Frage. Die übrigen findest du bei „Lieblingssachen“ unter „Noch offene Fragen“.' : 'Ich habe dich schon alles gefragt! Unter „Lieblingssachen“ kannst du mir noch etwas Eigenes erzählen.', called: true, buttons: [{ label: 'Lieblingssachen', fn: () => { dismiss(); go('likes'); } }, { label: 'Okay', fn: dismiss }] });
 }
-function factNow() {
-  const ids = Object.keys(S.answers).filter(id => QID[id]);
-  const fresh = ids.filter(id => !S.shown.includes(id));
-  const id = pick(fresh.length ? fresh : ids);
-  S.shown = [...S.shown.filter(x => x !== id), id].slice(-8); save();
-  return factCard(QID[id]);
-}
-function popNow() {
-  const nA = Object.keys(S.answers).filter(id => QID[id]).length;
-  const old = S.notes.filter(n => Date.now() - n.ts > 3 * DAY);
-  const needBackup = S.notes.length >= 3 && Date.now() - S.lastBackup > 30 * DAY && Date.now() - S.backupAsked > 14 * DAY;
-  const r = Math.random();
-  let c;
-  if (needBackup && r < 0.3) c = backupCard();
-  else if (old.length && r < 0.5) c = memoryCard(pick(old));
-  else if (nA >= 2 && r < 0.8) c = factNow();
-  else { const q = nextQuestion(); c = q ? questionCard(q) : (nA ? factNow() : { text: pick(IDLE), auto: 8000 }); }
-  diegoHook().smile();
-  setCur(c);
+function popNow(called) {
+  const n = facts().length, r = Math.random(), mem = anniversary();
+  const due = S.notes.length >= 3 && Date.now() - S.lastBackup > 30 * DAY && Date.now() - S.backupAsked > 14 * DAY;
+  let c = null;
+  if (mem && r < 0.4) c = memoryCard(mem);
+  else if (due && r > 0.85) c = backupCard();
+  else if (n && Math.random() < 0.7) c = factCard(called);
+  if (!c) { const q = Math.random() < 0.6 ? nextQuestion() : null; c = q ? questionCard(q, called) : lineCard(called); }
+  c.called = called; if (!called) c.small = view === 'notes';     // bei den Gedanken schaut erst nur der kleine Geist herein
+  save(); diego().smile(); diego().glance(); setCur(c);
 }
 
-/* ===== Zeitplan ===== */
-const FREQ = { selten: [25, 45], normal: [8, 16], oft: [3, 6] };
-let popTimer = 0;
+/* ===== Zeitplan ===== (Minuten; der Abstand gilt auch über Neustarts hinweg) */
+const FREQ = { selten: { first: [8, 15], gap: [25, 45] }, normal: { first: [2, 4], gap: [8, 16] }, oft: { first: [1.5, 3], gap: [3, 6] } };
+let popTimer = 0, lastWrite = 0;
 function schedule(first) {
   clearTimeout(popTimer);
   if (S.freq === 'nie') return;
-  const [a, b] = FREQ[S.freq] || FREQ.normal;
-  const min = first ? 1.5 + Math.random() * 1.5 : a + Math.random() * (b - a);
-  popTimer = setTimeout(tryPop, min * 60000);
+  const f = FREQ[S.freq] || FREQ.normal, [a, b] = first ? f.first : f.gap;
+  let ms = (a + Math.random() * (b - a)) * MIN;
+  if (first) ms = Math.max(ms, S.lastPop + f.gap[0] * MIN - Date.now());
+  popTimer = setTimeout(tryPop, Math.min(ms, 60 * MIN));
+}
+function busy() {
+  const ae = document.activeElement;
+  return document.hidden || locked || stale || dlg.open || $('#intro').classList.contains('on') || (cur && !(cur.small && !cur.value)) || parked
+    || (ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName)) || $('#nt').value.trim() || raining()
+    || Date.now() - lastWrite < 5 * MIN || Date.now() - shownAt < MIN;
 }
 function tryPop() {
-  const ae = document.activeElement;
-  const typing = ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName) && ae.value;
-  if (document.hidden || cur || typing || $('#dlg').open || $('#intro').classList.contains('on') || locked) { popTimer = setTimeout(tryPop, 45000); return; }
-  popNow(); schedule();
+  if (busy()) { popTimer = setTimeout(tryPop, 45000); return; }
+  S.lastPop = Date.now(); popNow(false); schedule();
 }
 
 /* ===== Navigation ===== */
 function go(v) {
+  if (v !== view && cur && cur.called && cur.kind !== 'q') cur = parked, parked = null;   // Gesagtes wandert nicht mit, offene Fragen schon
   view = v;
   $$('.view').forEach(e => e.classList.toggle('active', e.id === 'v-' + v));
-  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('#nav button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'notes') renderNotes();
   if (v === 'likes') renderLikes();
   if (v === 'set') renderSettings();
   if (v === 'home' && !cur) idleCur = newIdle();
+  if (cur && v === 'notes' && !cur.value && !cur.auto) { cur.small = true; watch(); }
   painted = null; render();
 }
 $$('#nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
-$('#btnWrite').addEventListener('click', () => { go('notes'); setTimeout(() => $('#nt').focus(), 50); });
-$('#btnAsk').addEventListener('click', () => askNow());
+$('#btnWrite').addEventListener('click', () => { go('notes'); $('#nt').focus(); });
+$('#btnAsk').addEventListener('click', askNow);
 $('#ghost').addEventListener('click', () => {
-  diegoHook().glance(); diegoHook().smile();
-  if (cur) return;
-  const nA = Object.keys(S.answers).filter(id => QID[id]).length;
-  setCur(nA >= 1 && Math.random() < 0.6 ? factNow() : { text: pick(IDLE), auto: 10000 });
+  diego().glance(); diego().smile();
+  if (cur) { if (cur.small) { cur.small = false; painted = null; watch(); render(); } return; }
+  if (raining()) {                                     // Trost nur auf Antippen, nur mit ihren eigenen Worten
+    const a = S.answers.comfort;
+    say({ text: a ? 'Du hast mir mal erzählt, was dich tröstet: ' + stop(a.a) + '\nIch bleib einfach hier.' : 'Ich bin da. Wir müssen nichts tun.', called: true }); return;
+  }
+  const c = Math.random() < 0.7 ? factCard(true) : null; save();
+  say(c || (Math.random() < 0.5 ? lineCard(true) : { text: pick(IDLE), auto: 12000 }));
 });
 
 /* ===== Notizen ===== */
 let mood = '';
-$('#moods').append(...MOODS.map(m => h('button', { class: 'mood', type: 'button', 'aria-label': 'Stimmung ' + m, onclick: e => { mood = mood === m ? '' : m; $$('#moods .mood').forEach(b => b.classList.toggle('on', b.textContent === mood)); } }, m)));
-$('#nsave').addEventListener('click', () => {
-  const t = $('#nt').value.trim(); if (!t) { $('#nt').focus(); return; }
-  S.notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), text: t, mood });
-  save(); $('#nt').value = ''; mood = ''; $$('#moods .mood').forEach(b => b.classList.remove('on'));
-  renderNotes();
-  diegoHook().smile();
-  setCur({ text: pick(['Aufgeschrieben. Ich pass darauf auf. 💜', 'Gut aufgehoben bei mir.', 'Danke, dass du es mit mir teilst.']), auto: 5000 }, { quiet: true });
-});
+function moodRow(get, set) {
+  const row = h('div', { class: 'moods', role: 'group', 'aria-label': 'Stimmung (freiwillig)' });
+  const sync = () => $$('.mood', row).forEach(b => { const on = b.dataset.m === get(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  row.append(...MOODS.map(([m, n]) => h('button', { class: 'mood', type: 'button', 'data-m': m, 'aria-label': n, title: n, onclick: () => { set(get() === m ? '' : m); sync(); } }, m)));
+  row.sync = sync; sync(); return row;
+}
+const nt = $('#nt'), moodsEl = moodRow(() => mood, m => { mood = m; keepDraft(); });
+$('#moods').replaceWith(moodsEl);
+const putDraft = () => { S.draft = nt.value.trim() || mood ? { text: nt.value, mood } : null; };
+const keepDraft = later(() => { putDraft(); save(); }, 500);
+nt.addEventListener('input', () => { lastWrite = Date.now(); keepDraft(); });
+nt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addNote(); } });
+$('#nsave').addEventListener('click', addNote);
+let adding = false;
+async function addNote() {
+  const raw = nt.value, t = raw.trim(); if (!t) { nt.focus(); return; }
+  if (adding) return; adding = true; keepDraft.cancel();
+  const n = { id: newId(), ts: Date.now(), text: t, mood }, calm = S.calmUntil;
+  S.notes.unshift(n); S.draft = null; lastWrite = Date.now(); if (mood === RAIN) calmDown();
+  const ok = await save(); adding = false;
+  if (locked) return;
+  if (!ok) { S.notes = S.notes.filter(x => x !== n); S.calmUntil = calm; putDraft(); return; }   // Text bleibt im Feld stehen
+  if (nt.value === raw) nt.value = ''; else keepDraft();
+  mood = ''; moodsEl.sync(); $('#nsearch').value = ''; renderNotes(); diego().smile();
+  say({ text: n.mood === RAIN ? 'Gut aufgehoben bei mir.' : pick(['Aufgeschrieben. Ich pass darauf auf. 💜', 'Gut aufgehoben bei mir.', 'Hab ich.']), auto: 8000 });
+}
 $('#nsearch').addEventListener('input', renderNotes);
 function renderNotes() {
-  const q = $('#nsearch').value.trim().toLowerCase();
-  const list = S.notes.filter(n => !q || n.text.toLowerCase().includes(q));
-  const el = $('#nlist'); el.replaceChildren();
-  if (!list.length) { el.append(h('p', { class: 'hint' }, S.notes.length ? 'Nichts gefunden.' : 'Hier erscheint alles, was du aufschreibst.')); return; }
+  const words = $('#nsearch').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = n => { const t = (n.text + ' ' + fmtDate(n.ts) + ' ' + moodName(n.mood)).toLowerCase(); return words.every(w => t.includes(w)); };
+  const list = words.length ? S.notes.filter(hit) : S.notes;
+  const el = $('#nlist'), out = []; let month = '';
+  $('#ncount').textContent = words.length ? (list.length === 1 ? '1 Gedanke gefunden' : list.length + ' Gedanken gefunden') : '';
+  if (!list.length) out.push(h('p', { class: 'hint' }, S.notes.length ? 'Nichts gefunden.' : 'Hier erscheint alles, was du aufschreibst.'));
   for (const n of list) {
-    el.append(h('div', { class: 'card' },
-      h('div', { class: 'meta' }, h('span', {}, fmtDate(n.ts) + ' · ' + fmtTime(n.ts)), h('span', {}, n.mood || '')),
+    const m = fmtMonth(n.ts); if (m !== month) { month = m; out.push(h('h3', {}, m)); }
+    out.push(h('article', { class: 'card', id: 'n-' + n.id, tabindex: '-1' },
+      h('div', { class: 'meta' }, h('span', {}, fmtDate(n.ts) + ' · ' + fmtTime(n.ts)), n.mood ? h('span', { role: 'img', 'aria-label': moodName(n.mood) }, n.mood) : null),
       h('div', { class: 'body' }, n.text),
       h('div', { class: 'acts' },
         h('button', { onclick: () => editNote(n) }, 'Bearbeiten'),
         h('button', { onclick: () => { if (confirm('Diesen Gedanken wirklich löschen?')) { S.notes = S.notes.filter(x => x.id !== n.id); save(); renderNotes(); } } }, 'Löschen'))));
   }
+  el.replaceChildren(...out);
 }
-const dlg = $('#dlg'), dform = $('#dform');
-function openDlg(title, body, onOk, okLabel = 'Speichern', cancelLabel = 'Abbrechen') {
-  dform.replaceChildren(h('h2', {}, title), body,
-    h('div', { class: 'row' }, h('button', { class: 'btn alt', value: 'x', formnovalidate: true }, cancelLabel), h('button', { class: 'btn', value: 'ok', type: 'button', onclick: () => { if (onOk() !== false) dlg.close(); } }, okLabel)));
+function showNote(id) {
+  $('#nsearch').value = ''; go('notes');
+  const c = document.getElementById('n-' + id); if (!c) return;
+  c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); c.classList.add('found'); setTimeout(() => c.classList.remove('found'), 4000);
+}
+
+/* ===== Dialog ===== (Enter = OK; onOk darf warten und gibt false zurück, wenn es offen bleiben soll) */
+const dlg = $('#dlg'), dform = $('#dform'); let dlgOk = null, dlgNo = null;
+function openDlg(title, body, onOk, okLabel = 'Speichern', cancelLabel = 'Abbrechen', onNo) {
+  dlgOk = onOk; dlgNo = onNo || null;
+  dform.replaceChildren(h('h2', { id: 'dlgT' }, title), body, h('p', { class: 'err', role: 'alert', id: 'dlgE' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn alt', type: 'button', onclick: noDlg }, cancelLabel), h('button', { class: 'btn', type: 'submit' }, okLabel)));
   dlg.showModal();
 }
-function editNote(n) {
-  let m = n.mood;
-  const ta = h('textarea', { 'aria-label': 'Gedanke' }); ta.value = n.text;
-  const mo = h('div', { class: 'moods' }, MOODS.map(x => h('button', { type: 'button', class: 'mood' + (x === m ? ' on' : ''), onclick: e => { m = m === x ? '' : x; $$('.mood', mo).forEach(b => b.classList.toggle('on', b.textContent === m)); } }, x)));
-  openDlg('Gedanke bearbeiten', h('div', {}, ta, mo), () => { const t = ta.value.trim(); if (!t) return false; n.text = t; n.mood = m; save(); renderNotes(); });
+const dlgErr = t => { $('#dlgE').textContent = t; return false; };
+function noDlg() { if (dlgNo && dlgNo() === false) return; dlg.close(); }
+dlg.addEventListener('cancel', e => { e.preventDefault(); noDlg(); });
+dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); dform.requestSubmit(); } });
+dlg.addEventListener('close', () => dform.replaceChildren());
+dform.addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('button[type=submit]', dform); if (b.disabled) return; b.disabled = true;
+  const r = await dlgOk(); b.disabled = false; if (r !== false && dlg.open) dlg.close();
+});
+function editNote(n, from) {                           // Zwischenstand liegt in S.edit und übersteht Sperre und Neustart
+  let m = from ? from.mood : n.mood;
+  const ta = h('textarea', { 'aria-label': 'Gedanke' }); ta.value = from ? from.text : n.text;
+  const keep = later(() => { S.edit = { id: n.id, text: ta.value, mood: m }; save(); }, 400);
+  editNow = () => { if (ta.value !== n.text || m !== n.mood) S.edit = { id: n.id, text: ta.value, mood: m }; };
+  const end = () => { keep.cancel(); editNow = null; S.edit = null; };
+  ta.addEventListener('input', keep);
+  openDlg('Gedanke bearbeiten', h('div', {}, ta, moodRow(() => m, x => { m = x; keep(); })),
+    async () => {
+      const t = ta.value.trim(); if (!t) return dlgErr('Der Gedanke ist leer. Zum Entfernen nimm „Löschen“.');
+      const o = { text: n.text, mood: n.mood }; if (m === RAIN && o.mood !== RAIN) calmDown();
+      end(); n.text = t; n.mood = m; if (!await save()) { Object.assign(n, o); return locked ? undefined : dlgErr('Konnte nicht gespeichert werden.'); }
+      if (!locked) renderNotes();
+    }, 'Speichern', 'Abbrechen',
+    () => { if ((ta.value !== n.text || m !== n.mood) && !confirm('Deine Änderung verwerfen?')) return false; end(); save(); });
 }
+let editNow = null;
 
 /* ===== Lieblingssachen ===== */
-function renderLikes() {
-  const ans = QS.filter(q => S.answers[q.id]);
-  $('#lcount').textContent = ans.length ? 'Das weiß Diego schon über dich: ' + ans.length + ' von ' + QS.length + ' Dingen.' : 'Noch nichts hier. Diego fragt dich nach und nach, ganz ohne Eile.';
-  const el = $('#llist'); el.replaceChildren();
-  const cats = [...new Set(QS.map(q => q.cat))];
-  for (const c of cats) {
-    const items = ans.filter(q => q.cat === c); if (!items.length) continue;
-    el.append(h('h3', {}, c));
-    for (const q of items) el.append(h('div', { class: 'card qa' }, h('div', { class: 'q' }, q.q), h('div', { class: 'a' }, S.answers[q.id].a),
-      h('div', { class: 'acts' }, h('button', { onclick: () => editAnswer(q) }, 'Ändern'),
-        h('button', { onclick: () => { if (confirm('Diese Antwort entfernen?')) { delete S.answers[q.id]; save(); renderLikes(); } } }, 'Entfernen'))));
-  }
-  const rest = QS.filter(q => !S.answers[q.id]);
-  $('#lopen').textContent = 'Noch offene Fragen (' + rest.length + ')';
-  const r = $('#lrest'); r.replaceChildren(...rest.map(q => h('div', { class: 'card qa' }, h('div', { class: 'q' }, q.cat), h('div', {}, q.q), h('div', { class: 'acts' }, h('button', { onclick: () => editAnswer(q) }, 'Beantworten')))));
+function qaCard(q, a, onEdit, onDel) {
+  return h('div', { class: 'card qa' }, h('div', { class: 'q' }, q), h('div', { class: 'a' }, a),
+    h('div', { class: 'acts' }, h('button', { onclick: onEdit }, 'Ändern'), h('button', { onclick: () => { if (confirm('Diese Antwort entfernen?')) { onDel(); save(); renderLikes(); } } }, 'Entfernen')));
 }
+function renderLikes() {
+  const ans = QS.filter(q => S.answers[q.id]), total = ans.length + S.own.length, out = [];
+  $('#lcount').textContent = total ? 'So viel weiß Diego schon über dich: ' + total + (total === 1 ? ' Sache.' : ' Sachen.') : 'Noch nichts hier. Diego fragt dich nach und nach, ganz ohne Eile.';
+  if (S.own.length) out.push(h('h3', {}, 'Von dir erzählt'), ...S.own.map(o => qaCard(o.t, o.a, () => editOwn(o), () => { S.own = S.own.filter(x => x !== o); })));
+  for (const c of [...new Set(QS.map(q => q.cat))]) {
+    const items = ans.filter(q => q.cat === c); if (!items.length) continue;
+    out.push(h('h3', {}, c), ...items.map(q => qaCard(q.q, S.answers[q.id].a, () => editAnswer(q), () => { delete S.answers[q.id]; })));
+  }
+  $('#llist').replaceChildren(...out);
+  const rest = QS.filter(q => !S.answers[q.id]);
+  $('#lopen').textContent = 'Noch offene Fragen (' + rest.length + ')'; $('#lopen').parentNode.hidden = !rest.length;
+  $('#lrest').replaceChildren(...rest.map(q => h('div', { class: 'card qa' }, h('div', { class: 'q' }, q.cat), h('div', {}, q.q), h('div', { class: 'acts' }, h('button', { onclick: () => editAnswer(q) }, 'Beantworten')))));
+}
+const field = (label, ph, val = '', type = 'text', ac = 'off') => { const i = h('input', { type, maxlength: type === 'text' ? 200 : null, placeholder: ph, autocomplete: ac, 'aria-label': label }); i.value = val; return i; };
 function editAnswer(q) {
-  const inp = h('input', { type: 'text', maxlength: 200, placeholder: q.ph || 'Deine Antwort …', 'aria-label': 'Antwort' }); inp.value = S.answers[q.id] ? S.answers[q.id].a : '';
-  openDlg(q.q, inp, () => { const v = inp.value.trim(); if (!v) return false; S.answers[q.id] = { a: v, ts: Date.now() }; delete S.skipped[q.id]; save(); renderLikes(); });
-  setTimeout(() => inp.focus(), 50);
+  const inp = field('Antwort', q.ph || 'Deine Antwort …', S.answers[q.id] ? S.answers[q.id].a : '');
+  openDlg(q.q, inp, async () => {
+    const v = inp.value.trim(); if (!v) return dlgErr('Hier fehlt noch deine Antwort.');
+    const old = S.answers[q.id]; S.answers[q.id] = { a: v, ts: Date.now() }; delete S.skipped[q.id];
+    if (!await save()) { if (locked) return; if (old) S.answers[q.id] = old; else delete S.answers[q.id]; return dlgErr('Konnte nicht gespeichert werden.'); }
+    if (!locked) renderLikes();
+  });
+  inp.focus();
+}
+function editOwn(o) {
+  const a = field('Was?', 'Was? z. B. Lieblingsstadt', o ? o.t : ''), b = field('Und zwar', 'Und zwar …', o ? o.a : '');
+  openDlg(o ? 'Ändern' : 'Erzähl Diego etwas', h('div', { class: 'stack' }, a, b), async () => {
+    const t = a.value.trim(), v = b.value.trim(); if (!t || !v) return dlgErr('Bitte beide Felder ausfüllen.');
+    const before = S.own; S.own = o ? S.own.map(x => x === o ? { ...o, t, a: v, ts: Date.now() } : x) : [{ id: 'own-' + newId(), t, a: v, ts: Date.now() }, ...S.own];
+    if (!await save()) { if (locked) return; S.own = before; return dlgErr('Konnte nicht gespeichert werden.'); }
+    if (!locked) renderLikes();
+  });
+  a.focus();
 }
 $('#lask').addEventListener('click', () => { go('home'); askNow(); });
+$('#lown').addEventListener('click', () => editOwn());
 
-/* ===== Einstellungen & Sicherung ===== */
+/* ===== Einstellungen ===== */
 function renderSettings() {
   $('#sname').value = S.name; $('#sfreq').value = S.freq; renderLock();
-  $('#slast').textContent = (S.lastBackup ? 'Letzte Sicherung: ' + fmtDate(S.lastBackup) : 'Noch keine Sicherung gespeichert.') + (storeOK ? '' : ' Achtung: Dieser Browser kann hier nichts dauerhaft speichern. Bitte speichere Sicherungen.');
+  $('#slast').textContent = (S.lastBackup ? 'Letzte Sicherung: ' + fmtDate(S.lastBackup) : 'Noch keine Sicherung gespeichert.') + (storeOK && !blocked ? '' : ' Achtung: Ich kann hier gerade nichts dauerhaft speichern.');
 }
+$('#sname').addEventListener('change', e => { S.name = e.target.value.trim() || CONFIG.name; e.target.value = S.name; save(); });
+$('#sfreq').addEventListener('change', e => { S.freq = e.target.value; save(); schedule(); });
+$('#stest').addEventListener('click', () => { go('home'); if (cur && cur.value) { cur.small = false; painted = null; render(); } else popNow(true); });
+
+/* ===== Sperre ===== */
 function renderLock() {
   const on = !!lockKey;
   $('#sblock').hidden = !cryptoOK;
@@ -768,107 +967,123 @@ function renderLock() {
   $('#lockoff').hidden = !on; $('#locknow').hidden = !on;
 }
 function askPin(title, lead, okLabel, cancelLabel) {
-  const a = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Neuer PIN (mindestens 4 Zeichen)', 'aria-label': 'Neuer PIN' });
-  const b = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'PIN wiederholen', 'aria-label': 'PIN wiederholen', style: 'margin-top:10px' });
-  const msg = h('p', { class: 'hint' }, 'Merke dir den PIN gut: Vergisst du ihn, sind die Gedanken nicht zu retten. Nur du kennst ihn.');
-  openDlg(title, h('div', {}, lead ? h('p', { style: 'margin-bottom:12px' }, lead) : null, a, b, msg), () => {
-    if (a.value.length < 4) { msg.textContent = 'Bitte mindestens 4 Zeichen.'; return false; }
-    if (a.value !== b.value) { msg.textContent = 'Die beiden PINs sind verschieden.'; return false; }
-    applyPin(a.value);
+  const a = field('Neuer PIN', 'Neuer PIN (mindestens 4 Zeichen)', '', 'password', 'new-password'), b = field('PIN wiederholen', 'PIN wiederholen', '', 'password', 'new-password');
+  openDlg(title, h('div', { class: 'stack' }, lead ? h('p', {}, lead) : null, a, b, h('p', { class: 'hint' }, 'Merke dir den PIN gut: Vergisst du ihn, sind die Gedanken nicht zu retten. Nur du kennst ihn.')), async () => {
+    if (a.value.length < 4) return dlgErr('Bitte mindestens 4 Zeichen.');
+    if (a.value !== b.value) return dlgErr('Die beiden PINs sind verschieden.');
+    const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveKey(a.value, salt);
+    if (locked || stale) return;
+    const old = [lockKey, lockSalt]; lockKey = key; lockSalt = salt;
+    if (!await save()) { if (locked) return; [lockKey, lockSalt] = old; return dlgErr('Der PIN konnte nicht gespeichert werden.'); }
+    if (locked) return;
+    renderLock(); say({ text: 'Die Sperre ist an. 🔒 Deine Gedanken sind jetzt nur noch mit deinem PIN lesbar.', auto: 10000 });
   }, okLabel, cancelLabel);
-  setTimeout(() => a.focus(), 80);
+  a.focus();
 }
-$('#lockset').addEventListener('click', () => askPin(lockKey ? 'PIN ändern' : 'PIN einrichten', '', 'Speichern', 'Abbrechen'));
-async function applyPin(pin) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  lockKey = await deriveKey(pin, salt); lockSalt = salt; save(); await saveChain;
-  renderLock(); setCur({ text: 'Die Sperre ist an. 🔒 Deine Gedanken sind jetzt nur noch mit deinem PIN lesbar.', auto: 7000 }, { quiet: true });
-}
+$('#lockset').addEventListener('click', () => askPin(lockKey ? 'PIN ändern' : 'PIN einrichten', ''));
 $('#lockoff').addEventListener('click', () => {
-  const a = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Dein PIN', 'aria-label': 'PIN' });
-  const msg = h('p', { class: 'hint' }, 'Danach liegen deine Gedanken wieder unverschlüsselt auf dem Gerät.');
-  openDlg('Sperre ausschalten', h('div', {}, a, msg), () => {
-    openWith(a.value).then(r => { if (!r) { alert('Der PIN stimmt nicht.'); return; } lockKey = null; lockSalt = null; save(); renderLock(); });
+  const a = field('PIN', 'Dein PIN', '', 'password', 'current-password');
+  openDlg('Sperre ausschalten', h('div', { class: 'stack' }, a, h('p', { class: 'hint' }, 'Danach liegen deine Gedanken wieder unverschlüsselt auf dem Gerät.')), async () => {
+    if (!await openWith(a.value)) return dlgErr('Der PIN stimmt nicht.');
+    if (locked) return;
+    const old = [lockKey, lockSalt]; lockKey = lockSalt = null;
+    if (!await save()) { [lockKey, lockSalt] = old; return dlgErr('Das hat nicht geklappt.'); }
+    renderLock();
   }, 'Ausschalten');
+  a.focus();
 });
-$('#locknow').addEventListener('click', () => lockNow());
-function lockNow() { if (!lockKey) return; lockKey = null; locked = true; showLock(); }
-function showLock() { $('#lock').classList.add('on'); $('#lockpin').value = ''; $('#lockerr').textContent = ''; setTimeout(() => $('#lockpin').focus(), 80); }
-async function unlock() {
-  const pin = $('#lockpin').value; if (!pin) return;
-  $('#lockgo').disabled = true; $('#lockerr').textContent = 'Einen Moment …';
+$('#locknow').addEventListener('click', lockNow);
+function flush() {                                     // alles Angefangene in S legen und speichern
+  if (locked || stale || !booted) return; [keepDraft, keepAsk].forEach(f => f.cancel()); putDraft(); if (editNow) editNow();
+  const c = cur && cur.value ? cur : parked; S.ask = c && c.kind === 'q' && c.value ? { id: c.id, v: c.value } : null; return save();
+}
+function lockNow() {                                   // erst sichern, dann Speicher und Seite leeren
+  if (!lockKey) return;
+  flush(); locked = true; lockKey = lockSalt = null; editNow = null;
+  if (dlg.open) dlg.close();
+  S = defaults(); cur = parked = painted = idleCur = null; clearTimeout(curTimer); nt.value = ''; mood = ''; moodsEl.sync(); $('#nsearch').value = ''; $('#sname').value = ''; $('#sr').textContent = '';
+  ['#nlist', '#llist', '#lrest', '#bubble'].forEach(s => $(s).replaceChildren()); bubble.hidden = true; popSlot.classList.remove('on');
+  showLock();
+}
+function modal(el, on, focus) { el.classList.toggle('on', on); app.inert = on; if (on && focus) setTimeout(() => focus.focus(), 60); }
+function showLock() { window.__diegoPause = true; $('#lockpin').value = ''; $('#lockerr').textContent = ''; modal($('#lock'), true, $('#lockpin')); }
+$('#lockform').addEventListener('submit', async e => {
+  e.preventDefault(); const pin = $('#lockpin').value, go1 = $('#lockgo'); if (!pin || go1.disabled) return;
+  go1.disabled = true; $('#lockerr').textContent = 'Einen Moment …';
   const r = await openWith(pin);
-  if (!r) { fails++; await new Promise(x => setTimeout(x, Math.min(fails, 6) * 700)); $('#lockerr').textContent = 'Der PIN stimmt nicht.'; $('#lockpin').value = ''; $('#lockgo').disabled = false; $('#lockpin').focus(); return; }
-  fails = 0; S = Object.assign(defaults(), r.data); lockKey = r.key; lockSalt = r.salt; locked = false;
-  $('#lock').classList.remove('on'); $('#lockgo').disabled = false;
-  if (!booted) boot(); else { painted = null; render(); if (view === 'notes') renderNotes(); if (view === 'likes') renderLikes(); if (view === 'set') renderSettings(); }
-}
-$('#lockgo').addEventListener('click', unlock);
-$('#lockpin').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
-$('#lockwipe').addEventListener('click', () => {
-  if (!confirm('Wirklich ALLES löschen? Ohne PIN sind die Gedanken sonst nicht zu retten.')) return;
-  if (!confirm('Ganz sicher? Das geht nicht rückgängig.')) return;
-  try { localStorage.removeItem(KEY); } catch (e) {}
-  S = defaults(); locked = false; lockKey = null; lockSalt = null; $('#lock').classList.remove('on'); if (!booted) boot(); else go('home');
+  if (!r || !valid(r.data)) { fails++; await new Promise(x => setTimeout(x, Math.min(fails, 6) * 700)); $('#lockerr').textContent = 'Der PIN stimmt nicht.'; $('#lockpin').value = ''; go1.disabled = false; $('#lockpin').focus(); return; }
+  fails = 0; S = Object.assign(defaults(), r.data); lockKey = r.key; lockSalt = r.salt; locked = false; go1.disabled = false; $('#lockpin').value = ''; $('#lockerr').textContent = '';
+  modal($('#lock'), false); boot();
 });
-$('#sname').addEventListener('change', e => { S.name = e.target.value.trim() || CONFIG.name; save(); });
-$('#sfreq').addEventListener('change', e => { S.freq = e.target.value; save(); schedule(); });
-$('#stest').addEventListener('click', () => { go('home'); popNow(); });
-function download(name, text, type) {
-  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+$('#lockwipe').addEventListener('click', () => { if (confirm('Wirklich ALLES löschen? Alle Gedanken und Antworten sind dann weg.') && confirm('Ganz sicher? Das geht nicht rückgängig.')) wipeAll(); });
+$('#swipe').addEventListener('click', () => { if (confirm('Wirklich ALLES löschen? Gedanken, Antworten und PIN sind dann weg.') && confirm('Ganz sicher? Das geht nicht rückgängig. (Tipp: erst eine Sicherung speichern.)')) wipeAll(); });
+async function wipeAll() {                             // danach wie beim allerersten Start
+  locked = true; await saveChain; try { Object.keys(localStorage).filter(k => k.startsWith(KEY)).forEach(k => localStorage.removeItem(k)); } catch (e) {} location.reload();
 }
-function doBackup() {
-  download('Diego-Sicherung-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ diego: 1, data: S }, null, 1), 'application/json');
-  S.lastBackup = Date.now(); save(); if (view === 'set') renderSettings();
+
+/* ===== Sicherung ===== */
+async function give(name, text, type) {                // iPad: Teilen-Menü; sonst Download. false = abgebrochen
+  if (navigator.maxTouchPoints > 1 && navigator.canShare) for (const t of [type, 'text/plain']) {
+    const files = [new File([text], name, { type: t })];
+    if (!navigator.canShare({ files })) continue;
+    try { await navigator.share({ files }); return true; } catch (e) { if (e.name === 'AbortError') return false; break; }
+  }
+  const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+}
+async function doBackup() {
+  const now = Date.now(), d = new Date(now - new Date().getTimezoneOffset() * MIN).toISOString().slice(0, 10);
+  if (!await give('Diego-Sicherung-' + d + '.json', JSON.stringify({ diego: 1, data: { ...S, lastBackup: now, ask: null, edit: null } }, null, 1), 'application/json') || locked) return;
+  S.lastBackup = now; save(); if (view === 'set') renderSettings();
 }
 $('#sbackup').addEventListener('click', doBackup);
-$('#stext').addEventListener('click', () => {
-  const t = S.notes.slice().reverse().map(n => fmtDate(n.ts) + ' ' + fmtTime(n.ts) + (n.mood ? ' ' + n.mood : '') + '\n' + n.text).join('\n\n----\n\n');
-  download('Meine-Gedanken.txt', t || 'Noch keine Gedanken.', 'text/plain;charset=utf-8');
-});
+$('#stext').addEventListener('click', () => give('Meine-Gedanken.txt', S.notes.slice().reverse().map(n => fmtDate(n.ts) + ' ' + fmtTime(n.ts) + (n.mood ? ' ' + n.mood : '') + '\n' + n.text).join('\n\n----\n\n') || 'Noch keine Gedanken.', 'text/plain'));
 $('#srestore').addEventListener('click', () => $('#sfile').click());
 $('#sfile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try {
-    const j = JSON.parse(await f.text()); const d = j.data; if (!j.diego || !d || !Array.isArray(d.notes)) throw 0;
-    const ids = new Set(S.notes.map(n => n.id));
-    for (const n of d.notes) if (!ids.has(n.id)) S.notes.push(n);
-    S.notes.sort((a, b) => b.ts - a.ts);
-    for (const id in (d.answers || {})) if (QID[id] && (!S.answers[id] || d.answers[id].ts > S.answers[id].ts)) S.answers[id] = d.answers[id];
-    save(); renderSettings(); setCur({ text: 'Sicherung geladen. Alles ist wieder da. 💜', auto: 6000 });
-  } catch (err) { alert('Diese Datei sieht nicht wie eine Diego-Sicherung aus.'); }
-});
-$('#swipe').addEventListener('click', () => {
-  if (!confirm('Wirklich ALLES löschen? Gedanken und Antworten sind dann weg.')) return;
-  if (!confirm('Ganz sicher? Das geht nicht rückgängig. (Tipp: erst eine Sicherung speichern.)')) return;
-  S = defaults(); save(); go('home');
+  let d; try { const j = JSON.parse(await f.text()); d = j.diego && valid(j.data) ? j.data : null; } catch (err) { d = null; }
+  if (locked) return;
+  if (!d) { say({ text: 'Diese Datei sieht nicht wie eine Diego-Sicherung aus. Ich habe nichts verändert.', called: true }); return; }
+  const before = JSON.stringify(S), fresh = !S.notes.length && !Object.keys(S.answers).length && !S.own.length;
+  const ids = new Set(S.notes.map(n => n.id)), add = d.notes.filter(n => n && n.id && typeof n.text === 'string' && !ids.has(n.id));
+  S.notes = [...S.notes, ...add].sort((a, b) => b.ts - a.ts);
+  for (const id in (d.answers || {})) if (QID[id] && d.answers[id] && typeof d.answers[id].a === 'string' && (!S.answers[id] || d.answers[id].ts > S.answers[id].ts)) S.answers[id] = d.answers[id];
+  const own = new Set(S.own.map(o => o.id)); S.own = [...S.own, ...(d.own || []).filter(o => o && o.t && o.a && !own.has(o.id))];
+  if (fresh) { S.name = d.name || S.name; S.freq = d.freq in FREQ || d.freq === 'nie' ? d.freq : S.freq; }
+  S.lastBackup = Math.max(S.lastBackup, d.lastBackup || 0);
+  if (!await save()) { if (!locked) S = Object.assign(defaults(), JSON.parse(before)); return; }
+  if (locked) return; schedule(); renderSettings();
+  say({ text: 'Sicherung geladen. ' + (add.length === 1 ? 'Ein Gedanke ist' : (add.length || 'Keine neuen') + ' Gedanken sind') + ' dazugekommen. 💜', auto: 12000 });
 });
 
 /* ===== Start ===== */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-function start() {
-  booted = true;
-  render(); schedule(true);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { hiddenAt = Date.now(); return; }
-    if (lockKey && hiddenAt && Date.now() - hiddenAt > 60000) { lockNow(); return; }
-    if (!document.hidden) { idleCur = null; if (!cur && view === 'home') { painted = null; render(); } } });
-}
-function boot() {
-if (!S.intro) {
-  $('#introT').textContent = CONFIG.widmung;
-  $('#intro').classList.add('on');
-  $('#introB').addEventListener('click', () => {
-    S.intro = true; save(); $('#intro').classList.remove('on');
-    idleCur = { text: 'Hallo ' + S.name + '! Ich bin Diego. Schön, dass ich bei dir wohnen darf.\nSchreib auf, was dir durch den Kopf geht. Und wenn du magst, frage ich dich ab und zu etwas.' };
-    painted = null; render(); diegoHook().glance(); diegoHook().smile();
-    if (cryptoOK && !lockKey) setTimeout(() => askPin('Soll Diego deine Gedanken schützen?', 'Wenn du magst, lege jetzt einen eigenen PIN fest. Dann sind deine Gedanken verschlüsselt und nur du kommst hinein. Du kannst das auch später in den Einstellungen tun.', 'PIN festlegen', 'Später'), 400);
-  });
-}
-start();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); flush(); return; }
+  shownAt = Date.now();
+  if (lockKey && hiddenAt && Date.now() - hiddenAt > MIN) { lockNow(); return; }
+  if (!locked && booted && !cur && view === 'home') { idleCur = newIdle(); painted = null; render(); }
+});
+addEventListener('pagehide', () => { flush(); });
+$('#introB').addEventListener('click', () => {
+  S.intro = true; save(); modal($('#intro'), false);
+  idleCur = { idle: true, text: 'Hallo ' + S.name + '! Ich bin Diego. Schön, dass ich bei dir wohnen darf.\nSchreib auf, was dir durch den Kopf geht. Und wenn du magst, frage ich dich ab und zu etwas.' };
+  painted = null; render(); diego().glance(); diego().smile();
+  if (cryptoOK && !lockKey) setTimeout(() => { if (!locked && !stale) askPin('Soll Diego deine Gedanken schützen?', 'Wenn du magst, lege jetzt einen eigenen PIN fest. Dann sind deine Gedanken verschlüsselt und nur du kommst hinein. Du kannst das auch später in den Einstellungen tun.', 'PIN festlegen', 'Später'); }, 400);
+});
+function boot() {                                      // beim Start und nach jedem Entsperren
+  booted = true; shownAt = Date.now();
+  if (S.draft) { nt.value = S.draft.text; mood = S.draft.mood || ''; moodsEl.sync(); }
+  if (S.ask && QID[S.ask.id]) cur = questionCard(QID[S.ask.id], true, S.ask.v);
+  $$('.tip').forEach(e => { e.hidden = !(navigator.standalone === false && location.protocol.startsWith('http')); });   // nur im Safari-Tab auf iPad/iPhone
+  if (!S.intro) { $('#introT').textContent = CONFIG.widmung; modal($('#intro'), true, $('#introB')); }
+  go(view); schedule(true);
+  if (broken) { broken = false; say({ text: 'Etwas an meinen gespeicherten Daten ist beschädigt. ' + (blocked ? 'Ich schreibe vorerst nichts Neues, damit nichts überschrieben wird. Bitte frag Rob.' : 'Ich habe die alte Fassung aufgehoben. Hast du eine Sicherung, dann lade sie in den Einstellungen.'), called: true }); }
+  const e = S.edit && S.notes.find(n => n.id === S.edit.id);
+  if (e && (e.text !== S.edit.text || e.mood !== S.edit.mood)) { go('notes'); editNote(e, S.edit); }
 }
 if (locked) showLock(); else boot();
 })();
+
 </script>
 </body>
 </html>
